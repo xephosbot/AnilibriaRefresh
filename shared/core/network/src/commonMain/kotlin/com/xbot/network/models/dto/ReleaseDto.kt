@@ -36,6 +36,8 @@ data class ReleaseDto(
     @SerialName("added_in_watching_collection") val addedInWatchingCollection: Int?,
     @SerialName("added_in_postponed_collection") val addedInPostponedCollection: Int?,
     @SerialName("added_in_abandoned_collection") val addedInAbandonedCollection: Int?,
+    @SerialName("comments_count") val commentsCount: Int = 0,
+    @SerialName("is_comments_closed") val isCommentsClosed: Boolean = false,
     @SerialName("genres") val genres: List<GenreDto>? = null,
     @SerialName("members") val members: List<ReleaseMemberDto>? = null,
     @SerialName("sponsors") val sponsors: List<SponsorDto>? = null,
@@ -45,6 +47,7 @@ data class ReleaseDto(
     @SerialName("shikimori") val shikimori: ExternalRatingDto? = null,
     @SerialName("episodes") val episodes: List<EpisodeDto>? = null,
     @SerialName("torrents") val torrents: List<TorrentDto>? = null,
+    @SerialName("latest_episode") val latestEpisode: EpisodeDto? = null,
     @SerialName("full_season_is_released") val fullSeasonIsReleased: Boolean? = null,
     @SerialName("published_release_episode") val newReleaseEpisode: EpisodeDto? = null,
     @SerialName("next_release_episode_number") val nextReleaseEpisodeNumber: Int? = null

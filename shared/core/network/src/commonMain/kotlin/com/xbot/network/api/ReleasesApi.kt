@@ -19,6 +19,13 @@ interface ReleasesApi {
     @GET("anime/releases/latest")
     suspend fun getLatestReleases(@Query("limit") limit: Int): Either<AppError, List<ReleaseDto>>
 
+    // Passing `page` switches the response from a bare list to a paginated envelope.
+    @GET("anime/releases/latest")
+    suspend fun getLatestReleasesPage(
+        @Query("page") page: Int,
+        @Query("limit") limit: Int
+    ): Either<AppError, PaginatedResponse<ReleaseDto>>
+
     @GET("anime/releases/random")
     suspend fun getRandomReleases(@Query("limit") limit: Int): Either<AppError, List<ReleaseDto>>
 

@@ -22,7 +22,7 @@ internal class DefaultAuthRepository(
 ) : AuthRepository {
 
     override val authState: Flow<Boolean>
-        get() = (tokenStorage as DefaultSessionStorage).tokenFlow.map { !it.isNullOrBlank() }
+        get() = tokenStorage.token.map { !it.isNullOrBlank() }
 
     override suspend fun login(login: String, password: String): Either<AppError, Unit> = either {
         val response = authApi.login(LoginRequest(login, password))

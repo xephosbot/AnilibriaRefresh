@@ -1,14 +1,29 @@
 package com.xbot.common.error
 
-sealed class AppError(override val message: String? = null, override val cause: Throwable? = null) :
-    Exception(message, cause) {
+import kotlin.time.Duration
 
-    /** HTTP error response from the server. [message] is the human-readable message parsed from the response body, if any. */
-    data class ServerError(val code: Int, override val message: String?) : AppError(message)
+class AppError(
+    val code: ErrorCode,
+    override val message: String? = null,
+    val fieldErrors: Map<String, List<String>> = emptyMap(),
+    val httpStatus: Int? = null,
+    val serverCode: String? = null,
+    val retryAfter: Duration? = null,
+    override val cause: Throwable? = null
+) : Exception(message, cause) {
 
-    /** Any transport-level failure: timeout, DNS, no network, SSL handshake, socket I/O. */
-    data class ConnectionError(override val cause: Throwable) : AppError(cause.message, cause)
+    val category: ErrorCategory get() = code.category
 
-    /** Unexpected failure (including malformed/unparseable payloads). Reported to crash analytics. */
-    data class UnknownError(override val cause: Throwable) : AppError(cause.message, cause)
+    val isRetryable: Boolean get() = code.isRetryable
+
+    override fun toString(): String = buildString {
+        append("AppError(").append(code)
+        httpStatus?.let { append(", status=").append(it) }
+        serverCode?.let { append(", serverCode=").append(it) }
+        message?.let { append(", message=").append(it) }
+        if (fieldErrors.isNotEmpty()) append(", fields=").append(fieldErrors.keys)
+        retryAfter?.let { append(", retryAfter=").append(it) }
+        cause?.let { append(", cause=").append(it::class.simpleName) }
+        append(')')
+    }
 }

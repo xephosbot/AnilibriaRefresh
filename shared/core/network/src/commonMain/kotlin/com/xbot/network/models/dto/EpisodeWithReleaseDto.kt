@@ -18,6 +18,7 @@ data class EpisodeWithReleaseDto(
     @SerialName("rutube_id") val rutubeId: String?,
     @SerialName("youtube_id") val youtubeId: String?,
     @SerialName("updated_at") val updatedAt: String,
+    @SerialName("published_at") val publishedAt: String? = null,
     @SerialName("sort_order") val sortOrder: Int,
     @SerialName("release_id") val releaseId: Int? = null,
     @SerialName("name_english") val nameEnglish: String?,

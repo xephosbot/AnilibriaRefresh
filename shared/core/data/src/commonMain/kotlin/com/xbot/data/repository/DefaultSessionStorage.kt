@@ -1,42 +1,66 @@
 package com.xbot.data.repository
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
+import arrow.core.Either
+import co.touchlab.kermit.Logger
+import com.xbot.common.DispatcherProvider
+import com.xbot.data.datasource.SecureTokenStore
 import com.xbot.network.client.SessionStorage
 import io.ktor.client.plugins.auth.providers.BearerTokens
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Singleton
 
 @Singleton
-internal class DefaultSessionStorage(private val dataStore: Lazy<DataStore<Preferences>>) :
-    SessionStorage {
+internal class DefaultSessionStorage(
+    private val store: SecureTokenStore,
+    private val dispatchers: DispatcherProvider
+) : SessionStorage {
 
-    private object Keys {
-        val token = stringPreferencesKey("session_access_token")
+    private val log = Logger.withTag("Session")
+    private val mutex = Mutex()
+    private val cached = MutableStateFlow<String?>(null)
+
+    @Volatile
+    private var isLoaded = false
+
+    override val token: Flow<String?> = flow { emitAll(loaded()) }
+
+    override suspend fun getToken(): BearerTokens? = loaded().value?.let { BearerTokens(it, null) }
+
+    override suspend fun saveToken(token: String) = update(token)
+
+    override suspend fun clearToken() = update(null)
+
+    private suspend fun loaded(): StateFlow<String?> {
+        if (!isLoaded) {
+            mutex.withLock {
+                if (!isLoaded) {
+                    cached.value = withContext(dispatchers.io) {
+                        Either.catch { store.read() }
+                            .onLeft { log.e(it) { "Failed to read the session, signing out" } }
+                            .getOrNull()
+                    }
+                    isLoaded = true
+                }
+            }
+        }
+        return cached
     }
 
-    val tokenFlow: Flow<String?>
-        get() = dataStore.value.data.map { preferences ->
-            preferences[Keys.token]
+    // A failed write still updates the session in memory: it lasts until the app restarts.
+    private suspend fun update(token: String?) = mutex.withLock {
+        val _ = withContext(dispatchers.io) {
+            Either.catch { store.write(token) }
+                .onLeft { log.e(it) { "Failed to persist the session" } }
         }
-
-    override suspend fun saveToken(token: String) {
-        dataStore.value.edit { preferences ->
-            preferences[Keys.token] = token
-        }
-    }
-
-    override suspend fun getToken(): BearerTokens? = tokenFlow.firstOrNull()?.let { token ->
-        BearerTokens(token, null)
-    }
-
-    override suspend fun clearToken() {
-        dataStore.value.edit { preferences ->
-            preferences.remove(Keys.token)
-        }
+        cached.value = token
+        isLoaded = true
     }
 }

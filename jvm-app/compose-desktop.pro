@@ -38,6 +38,13 @@
 # ICU4J loads its data and implementation classes by name.
 -keep class com.ibm.icu.** { *; }
 
+# java-keyring: JNA-bound Keychain/Credential Manager, D-Bus Secret Service on Linux.
+-keep class com.github.javakeyring.** { *; }
+-keep class pt.davidafsilva.apple.** { *; }
+-keep class de.swiesend.secretservice.** { *; }
+-keep class org.freedesktop.** { *; }
+-keep class org.bouncycastle.** { *; }
+
 # Kotzilla reads its generated configuration reflectively.
 -keep class io.kotzilla.** { *; }
 
@@ -45,5 +52,11 @@
 -dontwarn com.ibm.icu.**
 -dontwarn io.ktor.**
 -dontwarn org.slf4j.**
+-dontwarn com.github.javakeyring.**
+-dontwarn de.swiesend.**
+-dontwarn org.freedesktop.**
+-dontwarn org.bouncycastle.**
+-dontwarn at.favre.lib.**
+-dontwarn pt.davidafsilva.**
 
 -printmapping build/proguard/mapping.txt

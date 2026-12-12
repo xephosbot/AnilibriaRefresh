@@ -61,12 +61,24 @@
     <string name="franchise_episodes_count">%1$d episodes</string>
 
     <!-- Сообщения ошибок -->
-    <string name="error_connection">Connection error</string>
-    <string name="error_serialization">Data processing error: %1$s</string>
-    <string name="error_http">Server error (%1$d)</string>
-    <string name="error_unknown">Unknown error %1$s caused by %2$s: %3$s</string>
-    <string name="error_timeout">Request timed out</string>
     <string name="error_no_connection">You're offline</string>
+    <string name="error_timeout">The server took too long to respond</string>
+    <string name="error_insecure_connection">The connection isn't secure: your network may be intercepting traffic</string>
+    <string name="error_unauthorized">Sign in to continue</string>
+    <string name="error_invalid_credentials">Wrong login or password</string>
+    <string name="error_not_found">Nothing was found</string>
+    <string name="error_validation">Check the entered data</string>
+    <string name="error_bad_request">The server rejected the request (%1$d)</string>
+    <string name="error_rate_limited">Too many requests. Try again later</string>
+    <plurals name="error_rate_limited_seconds">
+        <item quantity="one">Too many requests. Try again in %1$d second</item>
+        <item quantity="other">Too many requests. Try again in %1$d seconds</item>
+    </plurals>
+    <string name="error_server">The server is having problems. Try again later</string>
+    <string name="error_action_unavailable">This action isn't available</string>
+    <string name="error_not_implemented">Not available yet</string>
+    <string name="error_malformed_response">Couldn't read the server response</string>
+    <string name="error_unknown">Something went wrong (%1$s)</string>
 
     <!-- Типы релизов -->
     <string name="release_type_tv">TV</string>

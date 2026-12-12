@@ -10,7 +10,7 @@ import de.jensklingenberg.ktorfit.http.Path
 interface EpisodesApi {
     @GET("anime/releases/episodes/{episodeId}")
     suspend fun getEpisode(
-        @Path("episodeId") episodeId: Int
+        @Path("episodeId") episodeId: String
     ): Either<AppError, EpisodeWithReleaseDto>
 
     @GET("anime/releases/episodes/{releaseEpisodeId}/timecode")

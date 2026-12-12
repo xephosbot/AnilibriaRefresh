@@ -7,7 +7,9 @@ plugins {
 }
 
 kotlin {
-    android {}
+    android {
+        withHostTest {}
+    }
     iosArm64()
     iosSimulatorArm64()
     jvm()
@@ -26,6 +28,7 @@ kotlin {
         implementation(libs.kotlinx.datetime)
         implementation(libs.ktor.client.auth)
         implementation(libs.arrow.core)
+        implementation(libs.kermit)
         implementation(libs.koin.core)
         implementation(libs.koin.annotations)
     }
@@ -33,6 +36,11 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.koin.android)
+            implementation(libs.androidx.datastore.tink)
+            implementation(libs.tink.android)
+        }
+        jvmMain.dependencies {
+            implementation(libs.java.keyring)
         }
     }
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The session key lives in Android Keystore, which is never transferred: a copied session is unreadable. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="session.pb" />
+        <exclude domain="sharedpref" path="session_keyset.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="session.pb" />
+        <exclude domain="sharedpref" path="session_keyset.xml" />
+    </device-transfer>
+</data-extraction-rules>

@@ -61,12 +61,26 @@
     <string name="franchise_episodes_count">%1$d эпизодов</string>
 
     <!-- Сообщения ошибок -->
-    <string name="error_connection">Ошибка соединения</string>
-    <string name="error_serialization">Ошибка обработки данных: %1$s</string>
-    <string name="error_http">Ошибка сервера (%1$d)</string>
-    <string name="error_unknown">Неизвестная ошибка %1$s по причине %2$s: %3$s</string>
-    <string name="error_timeout">Превышено время ожидания</string>
     <string name="error_no_connection">Нет подключения к интернету</string>
+    <string name="error_timeout">Сервер не ответил вовремя</string>
+    <string name="error_insecure_connection">Соединение небезопасно: сеть, похоже, перехватывает трафик</string>
+    <string name="error_unauthorized">Войдите в аккаунт, чтобы продолжить</string>
+    <string name="error_invalid_credentials">Неверный логин или пароль</string>
+    <string name="error_not_found">Ничего не найдено</string>
+    <string name="error_validation">Проверьте введённые данные</string>
+    <string name="error_bad_request">Сервер отклонил запрос (%1$d)</string>
+    <string name="error_rate_limited">Слишком много запросов. Попробуйте позже</string>
+    <plurals name="error_rate_limited_seconds">
+        <item quantity="one">Слишком много запросов. Попробуйте через %1$d секунду</item>
+        <item quantity="few">Слишком много запросов. Попробуйте через %1$d секунды</item>
+        <item quantity="many">Слишком много запросов. Попробуйте через %1$d секунд</item>
+        <item quantity="other">Слишком много запросов. Попробуйте через %1$d секунды</item>
+    </plurals>
+    <string name="error_server">На сервере неполадки. Попробуйте позже</string>
+    <string name="error_action_unavailable">Это действие недоступно</string>
+    <string name="error_not_implemented">Пока недоступно</string>
+    <string name="error_malformed_response">Не удалось обработать ответ сервера</string>
+    <string name="error_unknown">Что-то пошло не так (%1$s)</string>
 
     <!-- Типы релизов -->
     <string name="release_type_tv">ТВ</string>

@@ -13,7 +13,7 @@
 - **DI**: Koin (compiler plugin + annotations in `:shared`, DSL modules in features)
 - **Error handling**: Arrow (`Either<AppError, T>`)
 - **Networking**: Ktor Client + Ktorfit (annotation-based API interfaces, KSP)
-- **Persistence**: DataStore Preferences
+- **Persistence**: DataStore Preferences; the session token in Tink-encrypted DataStore (Android), Keychain (iOS), the OS keyring (desktop)
 - **Paging**: AndroidX Paging
 - **Image Loading**: Coil 3
 - **Navigation**: Navigation 3 (type-safe, serializable keys)
@@ -154,7 +154,7 @@ com/xbot/<feature>/
     - Mappers: `Dto.toDomain()`.
     - Network APIs are Ktorfit interfaces (`@GET`/`@POST`/`@Path`/`@Query`/`@Body`) returning `Either<AppError, T>`; `EitherConverterFactory` maps failures to `AppError`. Implementations are generated (`ktorfit.create{Name}Api()`) and provided in `NetworkModule`. Never hand-write an API implementation.
     - List query params are typed `List<T>?` with an array-style name, e.g. `@Query("f[genres][]")`. The API reads `key[]=a&key[]=b` as an array, but a repeated plain key (`key=a&key=b`) keeps only the last value. JSON bodies are `@Serializable` classes in `network.models.requests`.
-    - Bearer auth is sent only for `accounts/users/me/**`, logout and `anime/releases/{id}/rating` (path check in `NetworkModule`); add new authenticated paths there.
+    - Bearer auth is sent only for `accounts/users/me/**`, logout, `anime/releases/{id}/rating`, episode timecodes and release comments (path check in `NetworkModule`); add new authenticated paths there. The API answers 403 (not 401) without a token, so a path missing from that check never gets one.
 3. **State** (`:shared:state:*`): Orbit MVI ViewModels.
 4. **UI** (`:shared-ui:*`): Compose screens rendering state, Unidirectional Data Flow.
 
@@ -399,7 +399,7 @@ Module-specific settings stay in the module: `android { androidResources { enabl
     - `androidMain.dependencies { }` — Android only (e.g., OkHttp, Brotli decoder, AndroidContextProvider)
     - `iosMain.dependencies { }` — iOS only (e.g., `ktor-client-darwin`)
     - `jvmMain.dependencies { }` — Desktop only (e.g., `ktor-client-cio`)
-- **Ktor engine** is always platform-specific (`:shared:core:network`): `okhttp` for Android, `darwin` for iOS, `cio` for JVM. Never add an engine to common dependencies.
+- **Ktor engine** is always platform-specific (`:shared:core:network`): `okhttp` for Android, `darwin` for iOS, `cio` for JVM. Never add an engine to common dependencies. The client is built through `createPlatformHttpClient` (expect/actual), which wires certificate pinning into each engine's TLS hook.
 - Use `api(...)` only when the dependency's types appear in the module's public API (e.g., `data` exposes `domain` repository interfaces), or when Koin compile safety at the graph entry (`:shared-ui`) must resolve a type of a binding (DataStore in `:shared:core:data`); otherwise `implementation(...)`.
 - When adding a new library, always add its version to `[versions]` and its coordinates to `[libraries]` in `libs.versions.toml` first, following the existing grouping structure. A Gradle plugin that build-logic configures also gets a `[libraries]` entry under "Gradle plugins, for build-logic" and a `compileOnly` there, and keeps its `apply false` in the root `build.gradle.kts`.
 
@@ -425,8 +425,16 @@ Module-specific settings stay in the module: `android { androidResources { enabl
 
 ### API Configuration
 
-- **Base URL**: `https://aniliberty.top/api/v1/`
-- **Asset URL**: `https://aniliberty.top`
+- **Base URL**: `https://aniliberty.top/api/v1/` is only the canonical address Ktorfit is built with. `EndpointRouting` sends every `/api/v1/` request to the active mirror, and image paths resolve against `Endpoints.images` (`ImageUrlProvider`).
+- **Mirrors come from a signed remote config** (`com.xbot.network.endpoint`), resolved in this order: the last state in DataStore (so a cold start never waits), then `EndpointConfig.Bundled`, then `remote-config/endpoints.json` from `main` (raw.githubusercontent, then jsDelivr) refreshed in the background every 6 h, plus `available_api_endpoints` from `app/status`. A connection failure moves API calls to the next mirror, inside the same retry for idempotent methods. The bearer token goes only to hosts listed in the config.
+- **Changing URLs**: edit `remote-config/endpoints.payload.json`, run `remote-config/sign.sh` (ECDSA P-256; the private key lives outside the repo, in `~/.config/anilibria-refresh/endpoints-signing-key.pem`), commit both files to `main`. Apps pick it up within the refresh interval; jsDelivr may serve the old copy for up to 12 h. Only a newer `issued_at` is accepted, and the config allows HTTPS origins only.
+- **When the bundled defaults change**, re-sign and copy the new `issued_at` into `EndpointConfig.Bundled`; `PublishedEndpointConfigTest` fails until the two match.
+- **Rotating the key**: add the new public key to `TrustedEndpointKeys` under a new `key_id`, ship that app version, then sign with the new key (`ENDPOINTS_KEY_ID`, `ENDPOINTS_SIGNING_KEY`) and drop the old entry later.
+- **Certificate pinning** (`com.xbot.network.security`): root-CA SPKI pins sit in the `pinning` block of the same signed config (`mode` is `off`, `report` or `enforce`; `expires_at`; `pin_sets`), with `BundledPinning` as the default.
+    - Pins are checked on top of OS validation, against the chain the OS validated up to its anchor: Android through an OkHttp network interceptor (`X509TrustManagerExtensions`), before the request is written; iOS through Darwin `handleChallenge` after `SecTrustEvaluateWithError`. Desktop (CIO) is not pinned, because its trust hook never sees the host.
+    - Pin only root keys, never leaf or intermediate certificates: Cloudflare and Let's Encrypt rotate those without notice. A mismatch in `enforce` raises `ErrorCode.INSECURE_CONNECTION`, which is never retried and never switches mirrors. `report` only logs to Kotzilla. After `expires_at` pinning switches itself off, so an app that never got a newer config cannot brick itself.
+    - GitHub and jsDelivr are deliberately not pinned: the config's signature protects them, and they are the channel for fixing pins without a release.
+    - Before switching to `enforce` or after the backend changes CA, run `remote-config/pins.py --check`: it confirms every pinned host's live chain reaches a pinned key. Get new pins with `remote-config/pins.py`, which reads the OS root store, never what a server sends.
 
 ## Build & Run
 
@@ -448,5 +456,10 @@ Module-specific settings stay in the module: `android { androidResources { enabl
 - **Image Loading**: Use `PosterImage` component (wraps Coil).
 - **Icons**: Use `AnilibertyIcons` from `:shared-ui:design-system:icons` (Material Symbols Rounded; brand logos from Simple Icons). Do not add `material-icons-extended`.
 - **Design System**: Strict usage of `AnilibertyTheme` and components in `:shared-ui:design-system:*`. Horizontal screen margins come from `LocalMargins`.
+- **Storage** (`:shared:core:data`): three files, never one. `settings.preferences_pb` holds user settings, `endpoints.preferences_pb` the signed mirror state, and the session token goes through `SecureTokenStore` only: `EncryptedTokenStore` on Android (DataStore + `datastore-tink` `AeadSerializer`, key in Android Keystore), `KeychainTokenStore` on iOS (`AfterFirstUnlockThisDeviceOnly`) and `KeyringTokenStore` on desktop (java-keyring; without a keyring the session lasts until the app quits). An unreadable session means signed out, never a crash. Android excludes `session.pb` and `session_keyset.xml` from backups (`res/xml/backup_rules.xml`, `data_extraction_rules.xml`): rename them in both places. Files live in `filesDir` (Android), Application Support (iOS) and the per-OS app data dir (desktop). Nobody has installed the app yet, so storage changes ship without data migration.
 - **Logging**: Use Kermit's static logger directly — `Logger.withTag("<Area>").i { … }` / `.e(throwable) { … }`. There is no logger abstraction and nothing to inject. Error-level logs are forwarded to Kotzilla by `KotzillaLogWriter` (app shell, registered in `initKoin` via `monitoring { }`), so report unexpected failures with `Logger.e`. New sinks (e.g. Crashlytics) are added as another `LogWriter` there. Never log tokens, credentials or personal data.
-- **Error Handling**: `AppError` sealed class in `:shared:common` (`ServerError`, `ConnectionError`, `UnknownError`), returned as `Either<AppError, T>` from use cases. ViewModels map errors to UI state/side effects; `:shared-ui:formatters` turns them into user-facing messages.
+- **Error Handling**: one `AppError` class in `:shared:common` carrying an `ErrorCode` (grouped by `ErrorCategory`), returned as `Either<AppError, T>` from use cases. Every layer passes it through as is; branch on `error.code` / `error.category` / `error.isRetryable`, never wrap or re-map it.
+    - Only `:shared:core:network` creates errors from failures (`client/AppErrorMapping.kt`): status, backend `code`, `message`/`error`, 422 `errors{}` → `fieldErrors`, `Retry-After` → `retryAfter`. Other layers create one directly when needed (`AppError(ErrorCode.NOT_IMPLEMENTED)`).
+    - A new backend business code is a new `ErrorCode` entry named exactly like the backend `code`; unknown codes arrive as `BUSINESS_RULE_VIOLATED` with `serverCode` set.
+    - `:shared-ui:formatters` (`Throwable.localizedMessage()`) owns user-facing text: own strings per code, the backend `message` only for validation, credentials and business codes.
+    - Retries, timeouts and auth live in `client/AnilibertyHttpClient.kt` + `client/NetworkRetry.kt`: only idempotent methods are retried, on 408/502-504/52x, short `Retry-After` 429s and connection failures. Do not add ad-hoc retry loops elsewhere.

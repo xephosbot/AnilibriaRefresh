@@ -30,6 +30,8 @@ kotlin {
         implementation(libs.kotlinx.atomicfu)
         implementation(libs.kotlinx.serialization.json)
         implementation(libs.arrow.core)
+        implementation(libs.cryptography.core)
+        implementation(libs.cryptography.provider.optimal)
         implementation(libs.koin.core)
         implementation(libs.koin.annotations)
         implementation(libs.kermit)

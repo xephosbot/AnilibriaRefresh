@@ -16,6 +16,7 @@ import com.xbot.navigation.LocalNavigator
 import com.xbot.navigation.TopLevelRoutes
 import com.xbot.navigation.rememberNavigator
 import com.xbot.network.utils.ImageUrlProvider
+import com.xbot.sharedapp.coil.ImagePathCacheKeyInterceptor
 import com.xbot.sharedapp.coil.ImageUrlMapper
 import com.xbot.sharedapp.di.koinLazyInject
 import com.xbot.sharedapp.di.koinNavSerializersModule
@@ -31,6 +32,7 @@ internal fun AnilibertyApp(appState: AppState = rememberAnilibertyAppState()) {
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context)
             .components {
+                add(ImagePathCacheKeyInterceptor())
                 add(ImageUrlMapper(imageUrlProvider.value))
                 add(KtorNetworkFetcherFactory(httpClient = { httpClient.value }))
             }

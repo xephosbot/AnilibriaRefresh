@@ -4,36 +4,11 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import arrow.core.Either
 import com.xbot.common.error.AppError
+import com.xbot.common.error.ErrorCode
 import kotlin.math.max
 import kotlinx.coroutines.CancellationException
 
-/**
- * Paging3 bridge that speaks Arrow [Either] internally and only crosses into Paging's
- * `Throwable`-based contract at the very last step.
- *
- * [loadPage] returns `Either<AppError, PaginatedResponse<T>>` so repositories never
- * have to `throw` to signal failure; we [fold][Either.fold] at the [LoadResult]
- * boundary. Because [AppError] extends [Exception], `LoadResult.Error(domainError)`
- * satisfies Paging's contract without an artificial wrapper — UI readers (e.g.,
- * `(loadState.refresh as? LoadState.Error)?.error`) get the typed error directly and
- * can downcast for tailored messaging.
- *
- * Cancellation & defensive catch: the [loadPage] producer
- * (`ResilientHttpRequester.singleAttempt`) already rethrows `CancellationException`,
- * but the lambda runs a downstream DTO→domain mapping step (`.map { dto.toDomain() }`)
- * and `Either.map` does NOT catch throws. A runtime exception inside a mapper (NPE on
- * a nullable field, bad enum parse, etc.) would otherwise escape this `fold`. Wrap
- * the body so non-cancellation throws become `LoadResult.Error`, and rethrow
- * `CancellationException` explicitly so structured concurrency still works.
- *
- * **Page-size coupling contract:** [pageSize] MUST equal the `PagingConfig.pageSize`
- * of the enclosing [androidx.paging.Pager]. The key arithmetic relies on the
- * invariant that `loadSize` is always a multiple of [pageSize] — if the `Pager`
- * uses a different pageSize, `itemsBefore` (`pageIndex * pageSize`) and the server
- * offset `(page-1) * loadSize` drift apart and you get gaps or duplicate items.
- * The `init` block asserts `pageSize > 0`; call-site alignment is documented, not
- * statically enforceable.
- */
+// pageSize must equal the Pager's PagingConfig.pageSize: key math assumes it.
 internal class CommonPagingSource<T : Any>(
     private val pageSize: Int = DEFAULT_PAGE_SIZE,
     private val loadPage: suspend (page: Int, limit: Int) -> Either<AppError, PaginatedResponse<T>>
@@ -43,6 +18,7 @@ internal class CommonPagingSource<T : Any>(
         require(pageSize > 0) { "pageSize must be > 0, got $pageSize" }
     }
 
+    @Suppress("TooGenericExceptionCaught") // Paging boundary: a mapper throw becomes an AppError.
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, T> {
         val pageIndex = params.key ?: FIRST_PAGE_INDEX
         val loadSize = params.loadSize
@@ -56,9 +32,7 @@ internal class CommonPagingSource<T : Any>(
                     val itemsAfter = max(total - (itemsBefore + newCount), 0)
 
                     val prevKey = if (pageIndex == FIRST_PAGE_INDEX) null else pageIndex - 1
-                    // Guard against a Pager misconfigured with `loadSize < pageSize`
-                    // (would divide to 0 and loop on the same page). With the contract
-                    // honoured this just evaluates to `loadSize / pageSize`.
+                    // loadSize < pageSize would divide to 0 and reload the same page.
                     val nextKey = if (itemsAfter == 0) {
                         null
                     } else {
@@ -77,7 +51,7 @@ internal class CommonPagingSource<T : Any>(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            LoadResult.Error(e)
+            LoadResult.Error(e as? AppError ?: AppError(ErrorCode.UNKNOWN, cause = e))
         }
     }
 
@@ -91,7 +65,6 @@ internal class CommonPagingSource<T : Any>(
     data class PaginatedResponse<T>(val items: List<T>, val total: Int)
 
     companion object {
-        /** Default page size used when callers don't override. Matches the API's canonical page window. */
         const val DEFAULT_PAGE_SIZE = 20
         private const val FIRST_PAGE_INDEX = 0
     }

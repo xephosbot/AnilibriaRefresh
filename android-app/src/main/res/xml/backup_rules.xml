@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and below; Android 12+ reads data_extraction_rules.xml. -->
+<full-backup-content>
+    <exclude domain="file" path="session.pb" />
+    <exclude domain="sharedpref" path="session_keyset.xml" />
+</full-backup-content>
