@@ -28,7 +28,12 @@ private fun enableEdgeToEdgeMacOS(window: ComposeWindow) {
 @OptIn(InternalComposeUiApi::class)
 @Composable
 fun ProvidePlatformWindowInsets(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalPlatformWindowInsets provides MacOSWindowInsets) {
+    if (Platform.getCurrent() == Platform.MacOS) {
+        CompositionLocalProvider(
+            LocalPlatformWindowInsets provides MacOSWindowInsets,
+            content = content
+        )
+    } else {
         content()
     }
 }

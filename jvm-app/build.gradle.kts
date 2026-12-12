@@ -1,14 +1,11 @@
+import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.aniliberty.kotlin.jvm)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
-}
-
-kotlin {
-    jvmToolchain(21)
 }
 
 dependencies {
@@ -21,9 +18,41 @@ dependencies {
     implementation(libs.slf4j)
 }
 
+// Workaround: composemediaplayer 0.11.4 publishes kotlinx-coroutines-test as a runtime dependency.
+configurations.runtimeClasspath {
+    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-test")
+    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-test-jvm")
+}
+
+val desktopRuntime = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(25)
+    vendor = JvmVendorSpec.JETBRAINS
+}
+
 compose.desktop {
     application {
         mainClass = "MainKt"
+        // AOT needs JDK 25, the libraries stay on the build's JDK 21.
+        javaHome = desktopRuntime.get().metadata.installationPath.asFile.absolutePath
+        jvmArgs += listOf(
+            "--enable-native-access=ALL-UNNAMED",
+            "-XX:+UseCompactObjectHeaders",
+            "-Dskiko.rendering.macos.metalSynchronousLiveResize=true",
+            "-Dskiko.rendering.windows.direct3DSynchronousLiveResize=true"
+        )
+
+        buildTypes.release {
+            proguard {
+                version = libs.versions.proguard
+                obfuscate = true
+                optimize = true
+                joinOutputJars = true
+                configurationFiles.from(project.file("compose-desktop.pro"))
+            }
+            aot {
+                mode = AotMode.AotPrebuild
+            }
+        }
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
@@ -46,6 +75,13 @@ compose.desktop {
             }
         }
     }
+}
+
+// Workaround: ProGuard 7.10 doesn't create the directory of compose-desktop.pro's -printmapping.
+tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
+    val mapping = layout.buildDirectory.file("proguard/mapping.txt")
+    outputs.file(mapping)
+    doFirst { mapping.get().asFile.parentFile.mkdirs() }
 }
 
 val generateAssetsCar = tasks.register<Exec>("generateAssetsCar") {
@@ -122,7 +158,7 @@ fun Task.configureMacOSPackageTask(
             overwrite = true
         )
         if (replaceIconFile) {
-            val oldIconFile = bundleResourceDir.resolve("$packageName.icns")
+            val oldIconFile = bundleResourceDir.resolve("${packageName.get()}.icns")
             oldIconFile.renameTo(bundleResourceDir.resolve(iconFile.get().asFile.name))
         }
     }
