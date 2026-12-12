@@ -20,18 +20,20 @@ class GetBestReleasesInCurrentSeasonUseCase(
     private val scheduleRepository: ScheduleRepository
 ) : EitherUseCase<Unit, List<Release>> {
     override suspend fun invoke(params: Unit): Either<AppError, List<Release>> = either {
-        val (currentSeason, currentYear) = parZip(
+        val currentSeasonQuery = parZip(
             { scheduleRepository.getCurrentSeason().bind() },
             { scheduleRepository.getCurrentYear().bind() }
-        ) { season, year -> season to year }
+        ) { season, year ->
+            CatalogQuery(
+                seasons = listOf(season),
+                years = year..year,
+                sortingTypes = listOf(SortingType.RATING_DESC)
+            )
+        }
 
         catalogRepository.getCatalogReleases(
             search = null,
-            filters = CatalogQuery(
-                seasons = listOf(currentSeason),
-                years = currentYear.let { it..it },
-                sortingTypes = listOf(SortingType.RATING_DESC)
-            ),
+            filters = currentSeasonQuery,
             limit = 10
         ).bind()
     }

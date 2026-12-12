@@ -40,12 +40,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -356,14 +358,22 @@ private fun TimelineControls(
     onInteraction: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val sliderPosition = playerState.sliderPos
+    val sliderState =
+        remember { SliderState(value = sliderPosition, trackRange = SLIDER_TRACK_RANGE) }
+    SideEffect {
+        sliderState.value = sliderPosition
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
         Slider(
-            value = playerState.sliderPos,
+            state = sliderState,
             onValueChange = {
+                sliderState.value = it
                 playerState.sliderPos = it
                 playerState.userDragging = true
                 onInteraction()
@@ -372,8 +382,7 @@ private fun TimelineControls(
                 playerState.userDragging = false
                 playerState.seekTo(playerState.sliderPos)
                 onInteraction()
-            },
-            valueRange = 0f..1000f
+            }
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -587,3 +596,4 @@ private fun VideoPlayerState.seekBackward(amount: Long) {
 
 private const val CONTROLLER_HIDE_DELAY_MS = 3000L
 private val CONTROLLER_OVERLAY_COLOR = Color.Black.copy(alpha = 0.6f)
+private val SLIDER_TRACK_RANGE = 0f..1000f

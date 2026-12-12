@@ -1,6 +1,5 @@
 package com.xbot.designsystem.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -147,16 +146,16 @@ internal object MobileContextMenuItemOverride : ContextMenuItemOverride {
     @Composable
     override fun ContextMenuItemOverrideScope.ContextMenuItem() {
         ListItem(
-            modifier = modifier.clickable {
-                onClick()
-            },
-            headlineContent = { Text(label) },
+            onClick = onClick,
+            modifier = modifier,
             leadingContent = icon?.let {
                 { Icon(imageVector = it, contentDescription = null) }
             },
             colors = ListItemDefaults.colors(
                 containerColor = Color.Transparent
             )
-        )
+        ) {
+            Text(label)
+        }
     }
 }

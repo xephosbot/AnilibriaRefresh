@@ -12,7 +12,7 @@ fun DayOfWeek.toLocalizedString(style: DayOfWeekStyle = DayOfWeekStyle.FULL): St
 }
 
 fun DayOfWeek.toLocalizedString(
-    locale: Locale = Locale.current,
+    locale: Locale,
     style: DayOfWeekStyle = DayOfWeekStyle.FULL
 ): String = getName(locale, style)
 

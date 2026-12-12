@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -64,10 +64,10 @@ fun <K, V> LazyRowWithStickyHeader(
             flingBehavior = flingBehavior,
             userScrollEnabled = userScrollEnabled
         ) {
-            itemsIndexed(
+            items(
                 items = itemsWithKeys
-            ) { index, (_, value) ->
-                itemContent(value)
+            ) { item ->
+                itemContent(item.second)
             }
         }
     }

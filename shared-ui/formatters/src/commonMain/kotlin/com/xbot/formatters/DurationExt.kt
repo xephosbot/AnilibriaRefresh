@@ -11,7 +11,7 @@ fun Duration.toLocalizedString(): String {
     return toLocalizedString(locale)
 }
 
-fun Duration.toLocalizedString(locale: Locale = Locale.current): String = toComponents {
+fun Duration.toLocalizedString(locale: Locale): String = toComponents {
         hours,
         minutes,
         seconds,
@@ -30,4 +30,4 @@ fun Duration.toLocalizedUnits(): String {
     return toLocalizedUnits(locale)
 }
 
-expect fun Duration.toLocalizedUnits(locale: Locale = Locale.current): String
+expect fun Duration.toLocalizedUnits(locale: Locale): String

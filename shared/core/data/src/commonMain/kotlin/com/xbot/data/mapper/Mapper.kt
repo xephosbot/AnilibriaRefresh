@@ -110,8 +110,8 @@ internal fun ReleaseDto.toReleaseDetails() = ReleaseDetails(
 internal fun ReleaseRatingDto.toDomain() = ReleaseRating(
     average = average,
     votes = votes,
-    votesByScore = distribution.mapNotNull { (score, votes) ->
-        score.toIntOrNull()?.let { it to votes }
+    votesByScore = distribution.mapNotNull { (key, value) ->
+        key.toIntOrNull()?.let { score -> score to value }
     }.toMap()
 )
 

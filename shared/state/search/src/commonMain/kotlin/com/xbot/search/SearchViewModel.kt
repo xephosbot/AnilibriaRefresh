@@ -82,14 +82,12 @@ class SearchViewModel(
         container.stateFlow.map { it.query }.distinctUntilChanged().debounce(500L),
         container.stateFlow.map { it.filters }.distinctUntilChanged()
     ) { query, filters ->
-        query to filters
-    }.flatMapLatest { (query, filters) ->
-        getCatalogReleases(
-            GetCatalogReleasesUseCase.Params(
-                search = query,
-                filters = filters.takeIf { it.hasActiveFilters }?.toCatalogQuery()
-            )
+        GetCatalogReleasesUseCase.Params(
+            search = query,
+            filters = filters.takeIf { it.hasActiveFilters }?.toCatalogQuery()
         )
+    }.flatMapLatest { params ->
+        getCatalogReleases(params)
     }.cachedIn(viewModelScope)
 
     private suspend fun loadGenres() = subIntent {

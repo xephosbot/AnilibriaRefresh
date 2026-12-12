@@ -219,12 +219,10 @@ private fun ListItemLayout(
         modifier = modifier,
         contents = listOf(headlineBox, supportingBox, leadingContent, tagsBox)
     ) { measurables, constraints ->
-        val (
-            headlineMeasurable,
-            supportingMeasurable,
-            leadingMeasurable,
-            tagsMeasurable
-        ) = measurables
+        val headlineMeasurable = measurables[0]
+        val supportingMeasurable = measurables[1]
+        val leadingMeasurable = measurables[2]
+        val tagsMeasurable = measurables[3]
         val containerHeight = if (constraints.hasBoundedHeight) {
             constraints.maxHeight
         } else {

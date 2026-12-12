@@ -11,7 +11,7 @@ fun Episode.localizedName(): String? {
     return localizedName(locale)
 }
 
-fun Episode.localizedName(locale: Locale = Locale.current): String? = when (locale.language) {
+fun Episode.localizedName(locale: Locale): String? = when (locale.language) {
     "ru" -> name
     else -> englishName
 }

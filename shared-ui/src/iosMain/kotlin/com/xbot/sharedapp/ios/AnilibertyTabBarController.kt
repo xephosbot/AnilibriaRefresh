@@ -70,8 +70,8 @@ internal class AnilibertyTabBarController :
         if (!isInstalled) return
 
         if (previous?.tabTitles != state.tabTitles) {
-            state.tabTitles.forEach { (route, title) ->
-                tabsByIdentifier[route.tabIdentifier]?.setTitle(title)
+            state.tabTitles.forEach { (key, value) ->
+                tabsByIdentifier[key.tabIdentifier]?.setTitle(value)
             }
         }
 

@@ -11,7 +11,7 @@ fun LocalDateTime.toLocalizedString(): String {
     return format(locale, "d MMM yyyy \u2022 HH:mm")
 }
 
-fun LocalDateTime.toLocalizedString(locale: Locale = Locale.current): String =
+fun LocalDateTime.toLocalizedString(locale: Locale): String =
     format(locale, "d MMM yyyy \u2022 HH:mm")
 
 expect fun LocalDateTime.format(locale: Locale, format: String): String

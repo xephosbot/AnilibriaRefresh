@@ -602,7 +602,9 @@ private fun LazyGridState.isScrollingUp(): State<Boolean> = produceState(initial
     var lastScroll = Int.MAX_VALUE
     snapshotFlow {
         firstVisibleItemIndex to firstVisibleItemScrollOffset
-    }.collect { (currentIndex, currentScroll) ->
+    }.collect { position ->
+        val currentIndex = position.first
+        val currentScroll = position.second
         if (currentIndex != lastIndex || currentScroll != lastScroll) {
             value = currentIndex < lastIndex ||
                 (currentIndex == lastIndex && currentScroll < lastScroll)

@@ -16,7 +16,7 @@ internal abstract class JsonTupleSerializer<T>(serializer: KSerializer<T>) :
     private val names = serializer.descriptor.elementNames.toList()
 
     override fun transformDeserialize(element: JsonElement): JsonElement = buildJsonObject {
-        names.zip(element.jsonArray).forEach { (name, value) -> put(name, value) }
+        names.zip(element.jsonArray).forEach { put(it.first, it.second) }
     }
 
     override fun transformSerialize(element: JsonElement): JsonElement = buildJsonArray {

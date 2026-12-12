@@ -36,7 +36,7 @@ internal class DefaultAuthRepository(
 
         tokenStorage.clearToken()
 
-        result.bind()
+        val _ = result.bind()
     }
 
     override suspend fun socialLogin(provider: SocialType): Either<AppError, Unit> = either {

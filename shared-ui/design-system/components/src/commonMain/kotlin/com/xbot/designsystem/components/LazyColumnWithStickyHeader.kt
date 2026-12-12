@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.runtime.Composable
@@ -65,10 +65,10 @@ fun <K, V> LazyColumnWithStickyHeader(
             userScrollEnabled = userScrollEnabled,
             overscrollEffect = overscrollEffect
         ) {
-            itemsIndexed(
+            items(
                 items = itemsWithKeys
-            ) { index, (_, value) ->
-                itemContent(value)
+            ) { item ->
+                itemContent(item.second)
             }
         }
     }

@@ -18,7 +18,6 @@
 package com.xbot.designsystem.shape
 
 import androidx.compose.ui.graphics.Path
-import androidx.graphics.shapes.AngleEpsilon
 import androidx.graphics.shapes.Cubic
 import androidx.graphics.shapes.LengthMeasurer
 import androidx.graphics.shapes.MeasuredPolygon
@@ -175,7 +174,7 @@ class MorphN(private val shapes: List<RoundedPolygon>) {
                 val addToRet = mutableListOf<Cubic>()
 
                 for (ix in 0 until n) {
-                    if (ends[ix] > minEnd + AngleEpsilon) {
+                    if (ends[ix] > minEnd + ANGLE_EPSILON) {
                         val cutPoint =
                             if (ix == 0) {
                                 minEnd
@@ -186,9 +185,9 @@ class MorphN(private val shapes: List<RoundedPolygon>) {
                                 )
                             }
 
-                        val (b1, b2) = beziers[ix]!!.cutAtProgress(cutPoint)
-                        addToRet.add(b1.cubic)
-                        beziers[ix] = b2
+                        val cut = beziers[ix]!!.cutAtProgress(cutPoint)
+                        addToRet.add(cut.first.cubic)
+                        beziers[ix] = cut.second
                     } else {
                         addToRet.add(beziers[ix]!!.cubic)
                         beziers[ix] = bss[ix].getOrNull(indices[ix]++)
@@ -232,3 +231,5 @@ internal fun MorphN.toPath(progress: List<Float>, path: Path = Path()): Path {
     path.close()
     return path
 }
+
+private const val ANGLE_EPSILON = 1e-6f
