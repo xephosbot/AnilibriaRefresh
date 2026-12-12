@@ -1,27 +1,17 @@
 plugins {
     alias(libs.plugins.android.multiplatform.library)
-    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.aniliberty.kotlin.multiplatform)
+    alias(libs.plugins.kotzilla)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
-    alias(libs.plugins.kotzilla)
     alias(libs.plugins.koin.compiler)
 }
 
 kotlin {
-    android {
-        namespace = "com.xbot.sharedui.feature.preference.impl"
-        compileSdk {
-            version = release(libs.versions.android.compilesdk.get().toInt())
-        }
-        minSdk {
-            version = release(libs.versions.android.minsdk.get().toInt())
-        }
-    }
+    android {}
     iosArm64()
     iosSimulatorArm64()
     jvm()
-
-    jvmToolchain(21)
 
     sourceSets.commonMain.dependencies {
         implementation(projects.shared.state.preference)
@@ -32,7 +22,6 @@ kotlin {
         implementation(projects.sharedUi.designSystem.components)
         implementation(projects.sharedUi.feature.preference.api)
         implementation(libs.compose.foundation)
-        implementation(libs.compose.preview)
         implementation(libs.navigation3.ui)
         implementation(libs.lifecycle.viewmodel.compose)
         implementation(libs.lifecycle.runtime.compose)
@@ -46,19 +35,4 @@ kotlin {
         implementation(libs.koin.annotations)
         implementation(libs.kotzilla.sdk.compose)
     }
-}
-
-dependencies {
-    androidRuntimeClasspath(libs.compose.ui.tooling)
-}
-
-if (providers.gradleProperty("compose.compiler.reports").getOrElse("false").toBoolean()) {
-    composeCompiler {
-        reportsDestination = layout.buildDirectory.dir("compose_compiler")
-        metricsDestination = layout.buildDirectory.dir("compose_compiler")
-    }
-}
-
-koinCompiler {
-    compileSafety = true
 }

@@ -2,26 +2,16 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
     alias(libs.plugins.android.multiplatform.library)
-    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.aniliberty.kotlin.multiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
 }
 
 kotlin {
-    android {
-        namespace = "com.xbot.sharedui.designsystem.components"
-        compileSdk {
-            version = release(libs.versions.android.compilesdk.get().toInt())
-        }
-        minSdk {
-            version = release(libs.versions.android.minsdk.get().toInt())
-        }
-    }
+    android {}
     iosArm64()
     iosSimulatorArm64()
     jvm()
-
-    jvmToolchain(21)
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {
@@ -37,18 +27,11 @@ kotlin {
         implementation(projects.sharedUi.designSystem.theme)
         implementation(projects.sharedUi.designSystem.icons)
         implementation(projects.shared.core.testFixtures)
-        implementation(libs.compose.preview)
         implementation(libs.compose.foundation)
         implementation(libs.kotlinx.datetime)
     }
 
     compilerOptions {
-        freeCompilerArgs.add(
-            "-opt-in=androidx.compose.foundation.style.ExperimentalFoundationStyleApi"
-        )
+        optIn.add("androidx.compose.foundation.style.ExperimentalFoundationStyleApi")
     }
-}
-
-dependencies {
-    androidRuntimeClasspath(libs.compose.ui.tooling)
 }

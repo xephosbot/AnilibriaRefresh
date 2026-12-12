@@ -1,22 +1,14 @@
 plugins {
     alias(libs.plugins.android.multiplatform.library)
-    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.aniliberty.kotlin.multiplatform)
+    alias(libs.plugins.kotzilla)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
-    alias(libs.plugins.kotzilla)
     alias(libs.plugins.koin.compiler)
 }
 
 kotlin {
-    android {
-        namespace = "com.xbot.sharedui"
-        compileSdk {
-            version = release(libs.versions.android.compilesdk.get().toInt())
-        }
-        minSdk {
-            version = release(libs.versions.android.minsdk.get().toInt())
-        }
-    }
+    android {}
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -29,8 +21,6 @@ kotlin {
     }
 
     jvm()
-
-    jvmToolchain(21)
 
     sourceSets.commonMain.dependencies {
         implementation(projects.shared)
@@ -75,5 +65,5 @@ kotzilla {
 }
 
 koinCompiler {
-    compileSafety = true
+    compileSafety = false
 }

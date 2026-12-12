@@ -8,7 +8,7 @@
 !.idea/copyright/
 
 # Ignore .kotlin directory
-/.kotlin
+.kotlin/
 
 # Ignore .iml files
 *.iml

@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
     alias(libs.plugins.android.multiplatform.library)
-    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.aniliberty.kotlin.multiplatform)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.ktorfit)
@@ -11,19 +11,11 @@ plugins {
 
 kotlin {
     android {
-        namespace = "com.xbot.shared.network"
-        compileSdk {
-            version = release(libs.versions.android.compilesdk.get().toInt())
-        }
-        minSdk {
-            version = release(libs.versions.android.minsdk.get().toInt())
-        }
+        withHostTest {}
     }
     iosArm64()
     iosSimulatorArm64()
     jvm()
-
-    jvmToolchain(21)
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {
@@ -45,9 +37,7 @@ kotlin {
 
     sourceSets {
         commonTest.dependencies {
-            implementation(libs.kotlin.test)
             implementation(libs.ktor.client.mock)
-            implementation(libs.kotlinx.coroutines.test)
         }
         androidMain.dependencies {
             implementation(libs.androidx.annotation)
@@ -60,12 +50,9 @@ kotlin {
             implementation(libs.ktor.client.cio)
         }
     }
-
-    compilerOptions {
-        freeCompilerArgs.add("-Xexpect-actual-classes")
-    }
 }
 
-koinCompiler {
-    compileSafety = true
+// Workaround: Ktorfit 2.7.5: its compiler plugin targets Kotlin 2.4 and only serves `create<T>()`.
+ktorfit {
+    compilerPluginVersion = "-"
 }

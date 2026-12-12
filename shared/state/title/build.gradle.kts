@@ -2,26 +2,16 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
     alias(libs.plugins.android.multiplatform.library)
-    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.aniliberty.kotlin.multiplatform)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.koin.compiler)
 }
 
 kotlin {
-    android {
-        namespace = "com.xbot.state.title"
-        compileSdk {
-            version = release(libs.versions.android.compilesdk.get().toInt())
-        }
-        minSdk {
-            version = release(libs.versions.android.minsdk.get().toInt())
-        }
-    }
+    android {}
     iosArm64()
     iosSimulatorArm64()
     jvm()
-
-    jvmToolchain(21)
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {
@@ -39,8 +29,4 @@ kotlin {
         implementation(libs.koin.core.viewmodel)
         implementation(libs.koin.annotations)
     }
-}
-
-koinCompiler {
-    compileSafety = true
 }

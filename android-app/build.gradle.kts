@@ -1,9 +1,9 @@
 import java.util.Properties
 
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.aniliberty.android.application)
     alias(libs.plugins.kotzilla)
+    alias(libs.plugins.compose.compiler)
     alias(libs.plugins.google.services)
 }
 
@@ -16,18 +16,9 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "com.xbot.aniliberty"
-    compileSdk {
-        version = release(libs.versions.android.compilesdk.get().toInt())
-    }
 
     defaultConfig {
         applicationId = "com.xbot.aniliberty"
-        minSdk {
-            version = release(libs.versions.android.minsdk.get().toInt())
-        }
-        targetSdk {
-            version = release(libs.versions.android.targetsdk.get().toInt())
-        }
         versionCode = 1
         versionName = "1.0.0"
 
@@ -66,8 +57,6 @@ android {
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
     }
 
     packaging {
@@ -75,10 +64,6 @@ android {
             excludes.add("/META-INF/{AL2.0,LGPL2.1}")
         }
     }
-}
-
-kotlin {
-    jvmToolchain(21)
 }
 
 dependencies {
