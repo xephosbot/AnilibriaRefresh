@@ -88,7 +88,7 @@ com/xbot/<feature>/
 ├── di/
 │   └── <Feature>FeatureModule.kt      # Koin DSL module: polymorphic NavKey registration + navigation<Key> entries
 ├── screen/
-│   └── <screen>/                      # one folder per screen, ALWAYS — also for single-screen features
+│   └── <screen>/                      # one folder per screen (nav entry, or a large section of one), ALWAYS
 │       ├── <Screen>Pane.kt            # stateful root + stateless content + previews (or <Screen>Screen.kt)
 │       └── <Screen>Components.kt      # optional: pieces used only by this screen
 └── component/                         # optional: composables shared by 2+ screens of this feature
@@ -106,7 +106,6 @@ com/xbot/<feature>/
 - No `ui/`, `util/` or `utils/` folders. Helpers live next to the screen that uses them; shared ones go to `component/`.
 - Composables used only as navigation scaffolding (e.g. a list-detail `detailPlaceholder`) belong in `component/`.
 - Everything in `impl` is `internal` except the Koin module value (`val <feature>FeatureModule`).
-- Legacy features still have flat files and `ui/` folders; they are migrated to this layout one feature at a time. New and touched code follows this layout.
 
 #### `:shared:state:<feature>`
 
@@ -140,8 +139,9 @@ com/xbot/<feature>/
 
     ```kotlin
     @Factory
+    @HiddenFromObjC
     class GetReleaseUseCase(
-        private val releasesRepository: ReleasesRepository,
+        private val releasesRepository: ReleasesRepository
     ) : EitherUseCase<GetReleaseUseCase.Params, ReleaseDetails> {
         data class Params(val aliasOrId: String)
 
@@ -164,7 +164,7 @@ com/xbot/<feature>/
 @KoinViewModel
 class AppearanceViewModel(
     private val getThemeOptionUseCase: GetThemeOptionUseCase,
-    private val updateThemeOptionUseCase: UpdateThemeOptionUseCase,
+    private val updateThemeOptionUseCase: UpdateThemeOptionUseCase
 ) : ViewModel(), OrbitContainerHost<AppearanceScreenState, AppearanceScreenState, Nothing> {
 
     override val container = orbitContainer(initialState = AppearanceScreenState()) {
@@ -183,7 +183,8 @@ class AppearanceViewModel(
 }
 ```
 
-- Public surface: `container` + a single `fun onAction(action: {Feature}ScreenAction)`.
+- Public surface: `container` + a single `fun onAction(action: {Feature}ScreenAction)`, plus, until Paging ships `asState()`, one `Flow<PagingData<T>>` built with `cachedIn(viewModelScope)`.
+- Loading an `Either` into state goes through `asyncLoad(request, onError, reducer)` and `AsyncResult` inside `subIntent { }` (`HomeViewModel`).
 - One-off events (snackbars, navigation requests) go through the Orbit side-effect type `{Feature}ScreenSideEffect`, not through state.
 - Use `Nothing` as the side-effect type when the screen has none.
 
@@ -191,20 +192,20 @@ class AppearanceViewModel(
 
 #### Classes & Files
 
-- **ViewModels**: `{Feature}ViewModel` (e.g., `HomeViewModel`, `AppearanceViewModel`).
+- **ViewModels**: `{Feature}ViewModel`, or `{Screen}ViewModel` in a per-screen subpackage (`HomeViewModel`, `AppearanceViewModel`). State, action and side-effect types take the same prefix.
 - **States**: `{Feature}ScreenState`.
-- **Actions**: `{Feature}ScreenAction` (sealed interface, entries `On{Something}`).
+- **Actions**: `{Feature}ScreenAction` (sealed interface, entries `On{Something}`; older `Refresh` / `Update…` entries are legacy, new ones use `On…`).
 - **Side effects**: `{Feature}ScreenSideEffect`.
 - **Use Cases**: `{Verb}{Noun}UseCase` — the class itself, no interface or `Default` prefix.
 - **Repositories**: `{Noun}Repository`.
-- **Navigation keys**: `{Feature}Route`, `{Screen}Route`.
+- **Navigation keys**: `{Feature}Route` and `{Feature}{Screen}Route` (`PreferenceHistoryRoute`), in `com.xbot.<feature>.navigation` of the feature's `api`.
 - **Koin modules**: `{Feature}FeatureModule` (DSL `val`, in `impl`), `{Feature}StateModule` / `DomainModule` / `DataModule` (annotated classes).
 
 #### Navigation Callbacks
 
 - **Naming**: Use `on[Target]Click` pattern (e.g., `onScheduleClick`, `onReleaseClick`, `onBackClick`, `onPreferenceClick`). Name the target, not the layout role (`onPreferenceClick`, not `onDetailClick`).
 - **Lifecycle Protection**: All navigation callbacks must be wrapped with `dropUnlessResumed` using the custom extension.
-- **Extensions**: Use helper extension functions for navigation (e.g., `navigator.navigateToSchedule()`) instead of raw `navigate()`.
+- **Extensions**: Navigation into another feature goes through the `navigateTo…()` helpers of that feature's `api` (e.g., `navigator.navigateToSchedule()`). A feature's own DI module may call `navigate` / `replace` for its own keys.
 
 **Example:**
 ```kotlin
@@ -228,44 +229,46 @@ navigation<HomeRoute> {
 
 #### Composables
 
-1. **Stateful Screen (Root)**: Named `{Screen}Screen` or `{Screen}Pane`.
+1. **Stateful Screen (Root)**: Named `{Screen}Pane` when its nav entry uses list-detail or supporting-pane metadata (or lays out panes itself, like `TitleDetailsPane`), otherwise `{Screen}Screen` (dialogs and single entries: `LoginScreen`, `PlayerScreen`, `FavoriteScreen`).
+    * Carries `@TrackScreen` (it records nothing until Kotzilla supports Kotlin 2.5, see Rules).
     * Accepts `ViewModel` (via `koinViewModel()`) as a defaulted parameter.
     * Collects state with Orbit's `viewModel.collectAsState()` and side effects with `viewModel.collectSideEffect { }`.
     * Receives navigation callbacks; never touches `Navigator` directly.
     * Passes data to the stateless content composable.
-2. **Stateless Content**: Named `{Screen}ScreenContent` (or a private composable with explicit parameters).
+2. **Stateless Content**: Named after its root plus `Content` (`FeedPane` → `FeedPaneContent`, `LoginScreen` → `LoginScreenContent`), `private`.
     * Accepts `state`, `onAction` lambda, and specific event callbacks.
     * No ViewModel usage.
     * Preview friendly (`@AnilibertyPreview`, fixtures from `:shared:core:test-fixtures`).
 3. **Adaptive layout decisions are made by the caller.** Screens do not read layout locals such as `LocalIsSinglePane` to decide what to render; the nav entry computes the value (e.g., `selectedRoute = if (isSinglePane) null else …`) and passes it in.
-4. **Parameter order** follows the Compose API guidelines: required parameters, then `modifier: Modifier = Modifier`, then optional parameters, then trailing content lambda.
+4. **Parameter order** follows the Compose API guidelines: required parameters, then `modifier: Modifier = Modifier`, then optional parameters, then trailing content lambda. Existing roots that start with `modifier` and end with an event lambda are baselined legacy: don't copy them.
 5. **Lazy lists**: provide `key` and `contentType` for items. Spacing between groups belongs to the group header/item, not to `Spacer` items between groups (a single trailing `Spacer` is fine).
 
-**Example:**
+**Example** (the target shape; the real `AppearancePane` predates it):
 ```kotlin
 // Stateful
+@TrackScreen
 @Composable
 internal fun AppearancePane(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AppearanceViewModel = koinViewModel(),
+    viewModel: AppearanceViewModel = koinViewModel()
 ) {
     val state by viewModel.collectAsState()
-    AppearanceScreenContent(
+    AppearancePaneContent(
         state = state,
         onAction = viewModel::onAction,
         onBackClick = onBackClick,
-        modifier = modifier,
+        modifier = modifier
     )
 }
 
 // Stateless
 @Composable
-private fun AppearanceScreenContent(
+private fun AppearancePaneContent(
     state: AppearanceScreenState,
     onAction: (AppearanceScreenAction) -> Unit,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) { ... }
 ```
 
@@ -276,7 +279,7 @@ Two styles, by layer:
 - **`:shared:*` modules (domain, data, network, state)** use the **Koin compiler plugin with annotations**:
     - One `@Module @Configuration @ComponentScan("com.xbot.<package>") class <Name>Module` per module, in a `di` package. `@Configuration` makes it auto-included by `@KoinApplication`.
     - Classes are annotated directly: `@Factory` (use cases), `@Singleton` (repositories, clients), `@KoinViewModel` (ViewModels).
-    - Apply `alias(libs.plugins.koin.compiler)` and enable `koinCompiler { compileSafety = true }`.
+    - Apply `alias(libs.plugins.koin.compiler)`. Compile safety is the plugin's default; only `:shared-ui` turns it off for now.
 - **`:shared-ui:feature:*:impl` modules** use the **Koin DSL**:
     - `val <feature>FeatureModule = module { ... }` in `di/<Feature>FeatureModule.kt`.
     - Registers back-stack keys via `polymorphic<NavKey> { subclass(...) }` and screens via `navigation<Key>(metadata = ...) { ... }`.
@@ -291,11 +294,53 @@ Two styles, by layer:
 - Keys with `requiresLogin = true` are redirected to `LoginRoute(returnTo = key)` by the navigation interceptor in the app shell.
 - Adaptive layouts use scene strategies in entry `metadata` (`ListDetailSceneStrategy`, `SupportingPaneSceneStrategy`, `DialogSceneStrategy`).
 
-### General Code Style Guidelines
+### Code Style
 
-- **Visibility**: Always prefer `internal` visibility for classes, functions, and properties if they are not required to be `public`. Feature implementation details, repository and use case implementations, and internal helpers MUST be `internal`.
-- **Imports**: Keep imports clean and remove any unused imports.
-- **File Formatting**: Every file MUST end with a single new line.
+Tools check part of this: ktlint 2.0 (`android_studio`, `.editorconfig`), detekt with compose-rules (`config/detekt`) and the compiler (Kotlin 2.5 warns about dropped results and mismatched destructuring). Every file a change touches passes all three with no new baseline entry, no unexplained suppression and no new compiler warning; whatever detekt reports in a touched file is fixed, even if it predates the change. A refactor that changes a baselined signature fixes the findings it surfaces instead of re-baselining. The rules below also cover what the tools can't see.
+
+**Kotlin**
+
+- **Visibility**: `private` for file-local, `internal` for module-local, `public` only for what another module uses. Repository implementations and helpers are `internal`; in a feature `impl` only `val <feature>FeatureModule` is public. Use cases and ViewModels are public because other modules inject them; a use case also carries `@HiddenFromObjC`.
+- **Formatting** is ktlint's: run `./gradlew ktlintFormat`, never hand-format against it. Lines stay within 100 columns, comments included (ktlint skips comment-only lines). No trailing commas. Every file ends with a single newline.
+- **Imports**: explicit and used; an import alias only on a real name clash.
+- **Naming**: `const val` and other deeply immutable top-level values are `SCREAMING_SNAKE_CASE`, except Compose tokens (`Dp`, `Color`, `TextUnit`, shapes), which are `PascalCase` (`ReleaseItemContainerHeight`). A `@Composable` that emits UI is a `PascalCase` noun; one that returns a value is `camelCase` (`rememberX()`, `XDefaults.colors()`, `release.localizedName()`).
+- A function whose block body is a single `return` uses an expression body instead.
+- **No new `!!`**: use `?:`, `requireNotNull(value) { "…" }`, or make the value non-null in the model. No tool reports `!!`; the existing ones are legacy.
+- **Destructuring** only for data classes of the project, under their property names. For `Pair` and `Map.Entry` read `first` / `second` or use `(key, value)`; never destructure a `List` (the build runs `-Xname-based-destructuring=name-mismatch`).
+- **Results**: don't drop a value the compiler reports as unused; discard one on purpose with `val _ = …`.
+- **State with a read-only view** uses an explicit backing field (`val state: StateFlow<T>` with `field = MutableStateFlow(…)`), not a private `_state` twin (the fakes in test-fixtures are legacy).
+- **Coroutines**: no `GlobalScope`, `runBlocking` or hard-coded `Dispatchers.*` in shared code; inject `DispatcherProvider`. ViewModels do their work in Orbit's `intent { }` / `subIntent { }`.
+- **Errors** cross layers as `Either<AppError, T>`, built with `either { }` and `bind()`. An expected failure is never thrown. Wrap a throwing call in Arrow's `Either.catch { }`, which rethrows `CancellationException`. A raw `catch (e: Exception)` belongs only at a boundary (paging source, converter factory), rethrows `CancellationException` first and carries `@Suppress("TooGenericExceptionCaught")` with the reason. No `runCatching` around suspending calls.
+- **No `println`**: log with Kermit (see Development Notes).
+- **Comments** only for a non-obvious hack, workaround or ordering constraint: one line within 100 columns, a workaround as `// Workaround: <library and version>: <issue or symptom>`. No KDoc on DTOs, APIs or plain classes. No `TODO` / `FIXME`, build scripts included (detekt only sees `TODO:` in sources).
+- **`@Suppress`** sits on the smallest declaration and names only the rules it needs (a ktlint rule and its detekt twin may go together), with the reason next to it. No new `INVISIBLE_REFERENCE` / `INVISIBLE_MEMBER` suppressions: Kotlin 2.5 calls their behaviour unspecified.
+
+**Compose** (with "Composables" above)
+
+- **Signatures**: required parameters, `modifier: Modifier = Modifier`, optional parameters, trailing content lambda. An event lambda (`onClick`, `onValueChange`) is never the trailing parameter, and event lambdas are named in the present tense (`onClick`, not `onClicked`).
+- **`modifier`** is applied once, first in the chain, to the root layout; children start from `Modifier`.
+- No `Modifier.composed { }`: write a `Modifier.Node` element.
+- Primitive state uses `mutableIntStateOf` / `mutableFloatStateOf` / `mutableLongStateOf`. A lambda used inside `LaunchedEffect` or `DisposableEffect` goes through `rememberUpdatedState`.
+- **A new `CompositionLocal`** is a design decision: pass a parameter instead, or add it to `CompositionLocalAllowlist` in `config/detekt/detekt.yml` and say why in the change.
+- Strings come from `Res`, icons from `AnilibertyIcons`, colors, typography and shapes from `MaterialTheme` under `AnilibertyTheme`. A screen has no hard-coded user-visible text (content descriptions included) and no raw colors, except black/white scrims over video and literals in previews.
+- **Strings** go into both `values/strings.xml` and `values-ru/strings.xml` of `:shared-ui:resource`, as `snake_case` keys prefixed by their area (`tab_…`, `label_…`, `preference_<screen>_…`).
+- **Language-dependent text** uses the `@Composable` formatter overloads, which read `LocalAppLanguage`; outside composition a `Locale` is passed explicitly. Never `Locale.current` or `LocaleList.current`.
+- Use the current Material 3 APIs: the `SliderState` / `RangeSliderState` overloads, and `ListItem(onClick, …) { headline }` where the headline is the trailing lambda. A deprecation warning in a touched file is fixed, not ignored.
+- **Previews**: `@AnilibertyPreview` on a `private` function named `<Root>Preview`; the annotation already wraps the theme, shimmer and a `Surface`, so a preview never wraps itself. Domain data comes from fixtures in `:shared:core:test-fixtures`.
+
+**Data and network**
+
+- Every DTO property has an explicit `@SerialName`; a network enum carries `@Serializable(with = …)` via `EnumSerializer.create()`, so an unknown value decodes to `null`.
+- An API is created only through its KSP-generated `ktorfit.create<Name>Api()`; `ktorfit.create<T>()` needs the Ktorfit compiler plugin, which is off.
+- A new or changed repository method is mirrored in its fake in `:shared:core:test-fixtures`.
+
+**Build scripts**
+
+- A module's build file holds its plugins, targets, dependencies and the settings and tasks unique to it; anything two modules share goes to `build-logic/convention`.
+- Plugin order: `android.multiplatform.library`, `aniliberty.kotlin.multiplatform`, then `kotlin.serialization` / `kotlin.ksp` / `ktorfit`, `kotzilla`, `compose.compiler`, `compose.multiplatform`, `koin.compiler`.
+- Library and plugin versions live only in `gradle/libs.versions.toml`; the build JDK in `ANILIBERTY_JDK` and the desktop runtime JDK (25) in `jvm-app`; the app version (`1.0.0`) is bumped in `android-app`, `jvm-app` and the `kotzilla { }` block of `shared-ui` together.
+
+**Before a change is done**: `./gradlew ktlintFormat ktlintCheck :detekt` passes, and every touched module compiles: `:<module>:compileKotlinJvm`, plus `:<module>:compileAndroidMain` or `:<module>:compileKotlinIosSimulatorArm64` when its `androidMain` or `iosMain` changed; for the apps `:jvm-app:compileKotlin` and `:android-app:compileDebugKotlin`. The touched files add no compiler warnings.
 
 ## Adding Dependencies
 
@@ -303,32 +348,26 @@ All dependencies are declared in `gradle/libs.versions.toml` and consumed via th
 
 ### build.gradle.kts Structure
 
-Modules use the `android.multiplatform.library` plugin with a standard layout:
+Shared build logic lives in `build-logic/convention` (an included build, as in Kotogram and Now in Android): plugin classes at the top level, `internal` extensions in `com.xbot.aniliberty.convention`, `libs` typed through `DependenciesAccessors`. A module's build file keeps only its plugins, targets and dependencies.
+
+- `aniliberty.kotlin.multiplatform` applies KMP and reacts to what the module declares; it never declares targets. It sets JDK 21, the project's compiler flags (`-Xexpect-actual-classes`, `-Xcontext-sensitive-resolution`, `-Xexplicit-context-arguments`, `-Xcollection-literals`, `-Xname-based-destructuring=name-mismatch`), the `ExperimentalObjCRefinement` opt-in, the default hierarchy plus a `nonAndroid` group (jvm + native), and `commonTest`'s kotlin-test and coroutines-test. By the plugins a module applies it also configures the Android target (namespace `com.xbot` + module path without dashes, compile SDK 37.1, min SDK), Compose (`ui-tooling-preview` in `commonMain`, `ui-tooling` on `androidRuntimeClasspath`, compiler reports with `-Pcompose.compiler.reports=true`) and Kotzilla (see below).
+- `aniliberty.kotlin.jvm` (`:jvm-app`) and `aniliberty.android.application` (`:android-app`) do the same for the apps; `aniliberty.lint` (root only) wires ktlint and detekt.
 
 ```kotlin
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
     alias(libs.plugins.android.multiplatform.library)
-    alias(libs.plugins.kotlin.multiplatform)
-    // add other plugins as needed, e.g. kotlin.serialization, koin.compiler, compose.compiler
+    alias(libs.plugins.aniliberty.kotlin.multiplatform)
+    // then, as needed and in this order: kotlin.serialization, kotlin.ksp, ktorfit, kotzilla,
+    // compose.compiler, compose.multiplatform, koin.compiler
 }
 
 kotlin {
-    android {
-        namespace = "com.xbot.<area>.<module>"
-        compileSdk {
-            version = release(libs.versions.android.compilesdk.get().toInt())
-        }
-        minSdk {
-            version = release(libs.versions.android.minsdk.get().toInt())
-        }
-    }
+    android {}
     iosArm64()
     iosSimulatorArm64()
     jvm()
-
-    jvmToolchain(21)
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {
@@ -347,42 +386,41 @@ kotlin {
         }
     }
 }
-
-// Only for modules that apply libs.plugins.koin.compiler
-koinCompiler {
-    compileSafety = true
-}
 ```
 
-Compose modules additionally apply `compose.compiler` + `compose.multiplatform` and add `androidRuntimeClasspath(libs.compose.ui.tooling)` in the top-level `dependencies { }` block for previews.
+Module-specific settings stay in the module: `android { androidResources { enable = true } }`, an extra `compilerOptions { optIn.add(...) }`, `compose.resources { }`, `kotzilla { versionName }`.
 
 ### Rules
 
 - **Common dependencies** go in the top-level `@OptIn(ExperimentalKotlinGradlePluginApi::class) dependencies { }` block inside `kotlin { }`. This makes them available on all targets.
-    - **Exception — modules that apply the Kotzilla plugin** (`:shared-ui` and `:shared-ui:feature:*:impl`): declare common dependencies in `sourceSets.commonMain.dependencies { }` instead. Kotzilla 3.0.0 reads the module's dependencies when it is applied, which freezes the top-level `dependencies { }` block and fails the build with "The value for property 'implementation' ... is final".
+    - **Exception — modules that apply the Kotzilla plugin** (`:shared-ui` and `:shared-ui:feature:*:impl`): declare common dependencies in `sourceSets.commonMain.dependencies { }` instead. Kotzilla reads the module's dependencies when it is applied, which freezes the top-level `dependencies { }` block and fails the build with "The value for property 'implementation' ... is final".
+- **Kotzilla goes right after the convention plugin, before the Compose plugins.** Kotzilla 3.0.1's compiler plugin crashes on Kotlin 2.5, so the convention turns `composeInstrumentation` off; Kotzilla wires that compiler plugin as soon as it sees Compose, and the convention fails the build if the Compose compiler came first. Until Kotzilla supports Kotlin 2.5, `@TrackScreen` and nav3 screen tracking record nothing; Koin resolutions, crashes, startup and the R8 mapping upload still work.
 - **Platform-specific dependencies** go in the corresponding `sourceSets` block:
     - `androidMain.dependencies { }` — Android only (e.g., OkHttp, Brotli decoder, AndroidContextProvider)
     - `iosMain.dependencies { }` — iOS only (e.g., `ktor-client-darwin`)
     - `jvmMain.dependencies { }` — Desktop only (e.g., `ktor-client-cio`)
 - **Ktor engine** is always platform-specific (`:shared:core:network`): `okhttp` for Android, `darwin` for iOS, `cio` for JVM. Never add an engine to common dependencies.
-- Use `api(...)` only when the dependency's types appear in the module's public API (e.g., `data` exposes `domain` repository interfaces); otherwise `implementation(...)`.
-- When adding a new library, always add its version to `[versions]` and its coordinates to `[libraries]` in `libs.versions.toml` first, following the existing grouping structure.
+- Use `api(...)` only when the dependency's types appear in the module's public API (e.g., `data` exposes `domain` repository interfaces), or when Koin compile safety at the graph entry (`:shared-ui`) must resolve a type of a binding (DataStore in `:shared:core:data`); otherwise `implementation(...)`.
+- When adding a new library, always add its version to `[versions]` and its coordinates to `[libraries]` in `libs.versions.toml` first, following the existing grouping structure. A Gradle plugin that build-logic configures also gets a `[libraries]` entry under "Gradle plugins, for build-logic" and a `compileOnly` there, and keeps its `apply false` in the root `build.gradle.kts`.
 
 ## Configuration
 
 ### Key Versions (`gradle/libs.versions.toml` is authoritative)
 
-- **Kotlin**: 2.4.20
-- **Compose Multiplatform**: 1.13.0-alpha01
-- **Android Gradle Plugin**: 9.4.1
-- **Navigation 3**: runtime 1.2.0, UI 1.1.2
-- **Koin**: 4.2.2 (compiler plugin 1.2.1)
+- **Kotlin**: 2.5.0 (KSP 2.3.15)
+- **Gradle**: 9.9.4
+- **Compose Multiplatform**: 1.13.0 (Material 3 1.13.0, adaptive 1.3.0)
+- **Android Gradle Plugin**: 9.5.3
+- **Navigation 3**: runtime 1.2.2, UI 1.2.0
+- **Koin**: 4.2.2 (compiler plugin 1.3.0-Beta1, the first with Kotlin 2.5 support)
 - **Orbit MVI**: 12.0.1
-- **Ktor**: 3.6.0
-- **Ktorfit**: 2.7.5
-- **Coil**: 3.6.3
-- **Kotzilla**: 3.0.0
-- **Android SDK**: compile/target 37, min 24
+- **Ktor**: 3.6.2
+- **Ktorfit**: 2.7.5 (its compiler plugin is off: it only serves `create<T>()`, which the project does not use)
+- **Coil**: 3.7.0
+- **Kotzilla**: 3.0.1 (Compose instrumentation off, see Rules)
+- **ktlint**: 2.0.0, **detekt**: 2.0.0-alpha.8 with compose-rules 0.7.0
+- **Android SDK**: compile 37.1, target 37, min 24
+- **JDK**: 21 for the build and every library; the desktop app runs and packages on JetBrains Runtime 25
 - **iOS deployment target**: 18.0
 
 ### API Configuration
@@ -393,14 +431,14 @@ Compose modules additionally apply `compose.compiler` + `compose.multiplatform` 
 ## Build & Run
 
 - **Android**: `./gradlew :android-app:assembleDebug`
-- **Desktop**: `./gradlew :jvm-app:run`
+- **Desktop**: `./gradlew :jvm-app:run`. Release: `./gradlew :jvm-app:runReleaseDistributable` or `:jvm-app:packageReleaseDmg`. The release build obfuscates with ProGuard (rules in `jvm-app/compose-desktop.pro`, mapping in `jvm-app/build/proguard/mapping.txt`) and ships a JDK 25 AOT cache recorded by a training run: the packaged app starts with `-Dcompose.aot.training-run=true` and quits by itself after 10 s, so packaging needs a display. The window uses the experimental `androidx.compose.ui.window.v2` API.
 - **iOS**: Standard Xcode build workflow. The `Compile Kotlin Framework` phase runs `./gradlew :shared-ui:embedAndSignAppleFrameworkForXcode`; for a Kotlin-only check use `./gradlew :shared-ui:linkDebugFrameworkIosSimulatorArm64`. See `ios-app/AGENTS.md`.
 - **Quick compile check of one module**: `./gradlew :<module path>:compileKotlinJvm`.
 
 ### Formatting & static analysis
 
-- **Format**: `./gradlew spotlessApply` — Spotless + ktlint (`android_studio` style, rules in `.editorconfig`). Run it before committing; `spotlessCheck` verifies.
-- **Static analysis**: `./gradlew :detekt` — one root-level run over every module's `src/`, config in `config/detekt/detekt.yml`.
+- **Format**: `./gradlew ktlintFormat` — ktlint 2.0 from its CLI (`android_studio` style, rules in `.editorconfig`). Run it before committing; `ktlintCheck` verifies. Spotless returns once it supports ktlint 2 (diffplug/spotless#3207).
+- **Static analysis**: `./gradlew :detekt` — one root-level run over every module's `src/` with the compose-rules plugin, config in `config/detekt/detekt.yml`. A new `CompositionLocal` is added to `CompositionLocalAllowlist` there on purpose, never silenced.
 - **Baseline**: existing detekt findings live in the single `config/detekt/baseline.xml`. Fix new findings instead of re-baselining; regenerate with `./gradlew :detektBaseline` only when deliberately accepting debt.
 - Suppress a ktlint rule locally with `@Suppress("ktlint:standard:<rule>")` and a comment saying why (e.g. Swift-facing `MainViewController`, KMP actual files named after their common file).
 
