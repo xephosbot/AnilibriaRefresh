@@ -16,7 +16,9 @@ import kotlin.native.HiddenFromObjC
  */
 sealed interface AsyncResult<out E, out T> {
     data class Success<out T>(val data: T) : AsyncResult<Nothing, T>
+
     data class Error<out E>(val error: E) : AsyncResult<E, Nothing>
+
     data object Loading : AsyncResult<Nothing, Nothing>
 }
 

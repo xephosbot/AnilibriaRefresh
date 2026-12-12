@@ -8,6 +8,7 @@ interface PictureInPictureController {
     val modifier: Modifier
     val isInPictureInPictureMode: Boolean
     val isTransitioningToPip: Boolean
+
     fun enterPictureInPictureMode()
 }
 

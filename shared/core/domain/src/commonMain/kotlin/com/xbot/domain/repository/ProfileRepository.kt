@@ -6,5 +6,6 @@ import com.xbot.domain.models.User
 
 interface ProfileRepository {
     suspend fun getProfile(): Either<AppError, User>
+
     suspend fun updateProfile(user: User): Either<AppError, User>
 }

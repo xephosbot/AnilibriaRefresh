@@ -26,13 +26,11 @@ import androidx.compose.ui.util.fastMapIndexed
  * One example for this is overlay over Composable that should match [dependentContent] size.
  *
  */
+@Suppress("ktlint:standard:annotation") // ktlint 2.0 never settles the type of `contents`.
 @Composable
 internal fun DimensionSubcomposeLayout(
     modifier: Modifier = Modifier,
-    contents: List<
-        @Composable @UiComposable
-        () -> Unit
-        >,
+    contents: List<@Composable @UiComposable () -> Unit>,
     dependentContent: @Composable (List<Size>) -> Unit
 ) {
     SubcomposeLayout(
@@ -113,5 +111,6 @@ fun DimensionSubcomposeLayout(
 
 internal sealed interface Slots {
     data class Main(val id: Int) : Slots
+
     data object Dependent : Slots
 }

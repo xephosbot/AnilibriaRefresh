@@ -10,6 +10,8 @@ actual fun rememberPictureInPictureController(
 ): PictureInPictureController = object : PictureInPictureController {
     override val isInPictureInPictureMode: Boolean = false
     override val isTransitioningToPip: Boolean = false
+
     override fun enterPictureInPictureMode() = Unit
+
     override val modifier: Modifier = Modifier
 }

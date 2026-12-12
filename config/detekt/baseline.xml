@@ -2,8 +2,41 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:TitleDetailsPane.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun TitleDetails</ID>
-    <ID>DestructuringDeclarationWithTooManyEntries:ReleaseListItem.kt:val ( headlineMeasurable, supportingMeasurable, leadingMeasurable, tagsMeasurable ) = measurables</ID>
+    <ID>ComposableParamOrder:AnilibertyNavGraph.kt:@OptIn( ExperimentalAnimationApi::class, ExperimentalMaterial3AdaptiveApi::class, KoinExperimentalAPI::class ) @Composable internal fun AnilibertyNavGraph</ID>
+    <ID>ComposableParamOrder:AppearancePane.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable private fun AppearanceScreenContent</ID>
+    <ID>ComposableParamOrder:CircleContentItem.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun CircleContentItem</ID>
+    <ID>ComposableParamOrder:ContextMenu.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ContextMenu</ID>
+    <ID>ComposableParamOrder:DimensionSubcomposeLayout.kt:@Composable fun DimensionSubcomposeLayout</ID>
+    <ID>ComposableParamOrder:DimensionSubcomposeLayout.kt:@Suppress("ktlint:standard:annotation") // ktlint 2.0 never settles the type of `contents`. @Composable internal fun DimensionSubcomposeLayout</ID>
+    <ID>ComposableParamOrder:ExpandableText.kt:@Composable fun ExpandableText</ID>
+    <ID>ComposableParamOrder:FeedPane.kt:@OptIn( ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class ) @Composable private fun FeedPaneContent</ID>
+    <ID>ComposableParamOrder:FeedPane.kt:@OptIn( ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class ) @TrackScreen @Composable internal fun FeedPane</ID>
+    <ID>ComposableParamOrder:FeedPane.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalTime::class) @Composable private fun ReleaseFeed</ID>
+    <ID>ComposableParamOrder:LanguagePane.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable private fun LanguagePaneContent</ID>
+    <ID>ComposableParamOrder:LargeReleaseCard.kt:@Composable private fun LargeReleaseCardContent</ID>
+    <ID>ComposableParamOrder:LargeReleaseCard.kt:@Composable private fun LargeReleaseCardLayout</ID>
+    <ID>ComposableParamOrder:LargeReleaseCard.kt:@Composable private fun LargeReleaseCardPlaceholder</ID>
+    <ID>ComposableParamOrder:LazyColumnWithStickyHeader.kt:@Composable fun &lt;K, V&gt; LazyColumnWithStickyHeader</ID>
+    <ID>ComposableParamOrder:LazyRowWithStickyHeader.kt:@Composable fun &lt;K, V&gt; LazyRowWithStickyHeader</ID>
+    <ID>ComposableParamOrder:LoginScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun LoginScreenContent</ID>
+    <ID>ComposableParamOrder:LoginScreen.kt:@TrackScreen @Composable internal fun LoginScreen</ID>
+    <ID>ComposableParamOrder:MediumReleaseCard.kt:@Composable private fun MediumReleaseCardLayout</ID>
+    <ID>ComposableParamOrder:ReleaseListItem.kt:@Composable private fun ListItemLayout</ID>
+    <ID>ComposableParamOrder:SchedulePane.kt:@OptIn( ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class ) @Composable private fun SchedulePaneContent</ID>
+    <ID>ComposableParamOrder:SchedulePane.kt:@OptIn( ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class ) @TrackScreen @Composable internal fun SchedulePane</ID>
+    <ID>ComposableParamOrder:SchedulePane.kt:@OptIn(ExperimentalTime::class) @Composable private fun ScheduleContent</ID>
+    <ID>ComposableParamOrder:SearchFiltersPane.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable private fun SearchFilterPaneContent</ID>
+    <ID>ComposableParamOrder:SearchFiltersPane.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun FiltersScreenContent</ID>
+    <ID>ComposableParamOrder:SearchFiltersPane.kt:@TrackScreen @Composable internal fun SearchFilterPane</ID>
+    <ID>ComposableParamOrder:SearchResultPane.kt:@Composable private fun SearchResultContent</ID>
+    <ID>ComposableParamOrder:SearchResultPane.kt:@Composable private fun SearchResultPaneContent</ID>
+    <ID>ComposableParamOrder:SearchResultPane.kt:@TrackScreen @Composable internal fun SearchResultPane</ID>
+    <ID>ComposableParamOrder:Slider.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun RangeSlider</ID>
+    <ID>ComposableParamOrder:SmallReleaseCard.kt:@Composable private fun SmallReleaseCardContent</ID>
+    <ID>ComposableParamOrder:VideoPlayerController.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun PlaylistDrawer</ID>
+    <ID>ComposableParamOrder:VideoPlayerLayout.kt:@Composable internal fun VideoPlayerLayout</ID>
+    <ID>ContentSlotReused:ContextMenu.kt:menuContent: @Composable () -&gt; Unit</ID>
+    <ID>ContentTrailingLambda:DimensionSubcomposeLayout.kt:content: @Composable () -&gt; Unit</ID>
     <ID>EmptyFunctionBlock:FavoriteScreen.kt:{ }</ID>
     <ID>EmptyFunctionBlock:PictureInPictureController.android.kt:PictureInPictureControllerStub${}</ID>
     <ID>ForbiddenComment:AnilibertyAppState.kt:AnilibertyAppState$// TODO: remove it</ID>
@@ -17,20 +50,36 @@
     <ID>ForbiddenComment:TeamRoleDto.kt:TeamRoleDto$// TODO: make it typed enum</ID>
     <ID>ForbiddenComment:Theme.kt:// TODO: Revert to expressive after negative corner size exception fixed</ID>
     <ID>FunctionNaming:Main.ios.kt:@Suppress("ktlint:standard:function-naming") fun MainViewController: UIViewController</ID>
+    <ID>LambdaParameterEventTrailing:AppearancePane.kt:onBackClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:CircleContentItem.kt:onClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:ContextMenu.kt:onClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:DonatePane.kt:onBackClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:EpisodeListItem.kt:onClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:FeedPane.kt:onEpisodeClick: (Int, Int) -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:FeedPane.kt:onProfileClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:HistoryPane.kt:onBackClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:LanguagePane.kt:onBackClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:LoginScreen.kt:onRegistrationClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:PlayerScreen.kt:onBackClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:SchedulePane.kt:onBackClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:SchedulePane.kt:onReleaseClick: (Release) -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:SearchFiltersPane.kt:onAgeRatingClick: (AgeRating) -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:SearchFiltersPane.kt:onBackClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:SearchResultPane.kt:onReleaseClick: (Release) -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:SmallReleaseCard.kt:onClick: (Release) -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:TeamPane.kt:onBackClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:VideoPlayerController.kt:onClickBack: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:LoginScreen.kt:onAction: (LoginScreenAction) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:SearchResultPane.kt:onAction: (SearchScreenAction) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:VideoPlayerController.kt:onTimeout: () -&gt; Unit</ID>
     <ID>MagicNumber:DefaultScheduleRepository.kt:DefaultScheduleRepository$10</ID>
-    <ID>MagicNumber:FakeCatalogRepository.kt:FakeCatalogRepository$1990</ID>
-    <ID>MagicNumber:FakeCatalogRepository.kt:FakeCatalogRepository$2024</ID>
-    <ID>MagicNumber:FakeCollectionsRepository.kt:FakeCollectionsRepository$2000</ID>
-    <ID>MagicNumber:FakeCollectionsRepository.kt:FakeCollectionsRepository$2024</ID>
-    <ID>MagicNumber:FakeFavoritesRepository.kt:FakeFavoritesRepository$2010</ID>
-    <ID>MagicNumber:FakeFavoritesRepository.kt:FakeFavoritesRepository$2024</ID>
-    <ID>MagicNumber:FakeScheduleRepository.kt:FakeScheduleRepository$2024</ID>
     <ID>MagicNumber:NetworkModule.kt:NetworkModule$10_000</ID>
     <ID>MagicNumber:NetworkModule.kt:NetworkModule$5_000</ID>
     <ID>MagicNumber:NetworkRetry.kt:408</ID>
     <ID>MagicNumber:NetworkRetry.kt:429</ID>
     <ID>MagicNumber:NetworkRetry.kt:500</ID>
     <ID>MagicNumber:NetworkRetry.kt:599</ID>
+    <ID>MagicNumber:PagerParallaxOffset.kt:0.7f</ID>
     <ID>MagicNumber:PictureInPictureController.android.kt:1000f</ID>
     <ID>MagicNumber:PictureInPictureController.ios.kt:PictureInPictureControllerImpl$14L</ID>
     <ID>MagicNumber:PublishDayDto.kt:PublishDayDto.FRIDAY$5</ID>
@@ -38,40 +87,51 @@
     <ID>MagicNumber:PublishDayDto.kt:PublishDayDto.SUNDAY$7</ID>
     <ID>MagicNumber:PublishDayDto.kt:PublishDayDto.THURSDAY$4</ID>
     <ID>MagicNumber:PublishDayDto.kt:PublishDayDto.WEDNESDAY$3</ID>
-    <ID>MagicNumber:Releases.kt:100</ID>
-    <ID>MagicNumber:Releases.kt:3</ID>
-    <ID>MagicNumber:Releases.kt:50</ID>
-    <ID>MagicNumber:Releases.kt:80</ID>
     <ID>MagicNumber:VideoPlayerController.kt:1000f</ID>
     <ID>MatchingDeclarationName:LocaleManager.android.kt:LocalAppLanguage</ID>
     <ID>MatchingDeclarationName:LocaleManager.ios.kt:LocalAppLanguage</ID>
     <ID>MatchingDeclarationName:Polymorphic.kt:PolymorphicSerializerConfig&lt;T : Any&gt;</ID>
-    <ID>MatchingDeclarationName:TitleNavigation.kt:TitleRoute : NavKey</ID>
     <ID>MaxLineLength:AppError.kt:AppError.ServerError$/** HTTP error response from the server. [message] is the human-readable message parsed from the response body, if any. */</ID>
     <ID>MayBeConstant:CircleContentItem.kt:private val SubtitleAlpha = 0.6f</ID>
+    <ID>ModifierComposed:AnimatePlacement.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) fun Modifier.animatePlacement: Modifier</ID>
+    <ID>ModifierComposed:Section.kt:fun Modifier.section: Modifier</ID>
+    <ID>ModifierNotUsedAtRoot:CircleContentItem.kt:modifier = modifier</ID>
+    <ID>ModifierNotUsedAtRoot:FranchiseCard.kt:modifier = Modifier .size(FranchiseCardWidth) .then(modifier) .fadingEdge( startFraction = 0.25f, endFraction = 1.0f )</ID>
+    <ID>ModifierNotUsedAtRoot:Header.kt:modifier = modifier .fillMaxWidth() .padding(contentPadding)</ID>
+    <ID>ModifierNotUsedAtRoot:LargeReleaseCard.kt:modifier = modifier .fillMaxSize() .shimmer(shimmer) .background(Color.LightGray)</ID>
+    <ID>ModifierNotUsedAtRoot:LargeReleaseCard.kt:modifier = modifier.fillMaxSize()</ID>
+    <ID>ModifierNotUsedAtRoot:LazyColumnWithStickyHeader.kt:modifier = modifier.fillMaxHeight()</ID>
+    <ID>ModifierNotUsedAtRoot:LazyRowWithStickyHeader.kt:modifier = modifier.fillMaxWidth()</ID>
+    <ID>ModifierNotUsedAtRoot:MediumReleaseCard.kt:modifier</ID>
+    <ID>ModifierNotUsedAtRoot:MediumReleaseCard.kt:modifier = modifier .fillMaxSize() .shimmer(shimmer) .background(Color.LightGray) .fadingEdge( startFraction = 0f, endFraction = 1f )</ID>
+    <ID>ModifierNotUsedAtRoot:SearchFiltersPane.kt:modifier = modifier</ID>
+    <ID>ModifierNotUsedAtRoot:SearchResultPane.kt:modifier = modifier</ID>
+    <ID>ModifierNotUsedAtRoot:SmallReleaseCard.kt:modifier</ID>
+    <ID>ModifierReused:CircleContentItem.kt:CircleContentItem( modifier = modifier, onClick = onClick, onContextClick = onContextClick, image = { PosterImage( modifier = Modifier.fillMaxSize(), poster = state.avatar, placeholder = painterResource(Res.drawable.placeholder_profile) ) }, title = { Text( text = state.name, textAlign = TextAlign.Center ) }, subtitle = { state.role?.let { role -&gt; Text( text = stringResource(role.stringRes), textAlign = TextAlign.Center ) } } )</ID>
+    <ID>ModifierReused:CircleContentItem.kt:Crossfade( targetState = releaseMember, modifier = modifier, label = "MemberItem Crossfade" ) { state -&gt; if (state != null) { CircleContentItem( modifier = modifier, onClick = onClick, onContextClick = onContextClick, image = { PosterImage( modifier = Modifier.fillMaxSize(), poster = state.avatar, placeholder = painterResource(Res.drawable.placeholder_profile) ) }, title = { Text( text = state.name, textAlign = TextAlign.Center ) }, subtitle = { state.role?.let { role -&gt; Text( text = stringResource(role.stringRes), textAlign = TextAlign.Center ) } } ) } else { CircleContentPlaceholder() } }</ID>
+    <ID>ModifierReused:MediumReleaseCard.kt:Box( modifier = modifier .fillMaxSize() .shimmer(shimmer) .background(Color.LightGray) .fadingEdge( startFraction = 0f, endFraction = 1f ) )</ID>
+    <ID>ModifierReused:MediumReleaseCard.kt:MediumReleaseCardLayout( modifier = modifier, poster = { Box( modifier = modifier .fillMaxSize() .shimmer(shimmer) .background(Color.LightGray) .fadingEdge( startFraction = 0f, endFraction = 1f ) ) }, title = {}, content = { content?.invoke(this) } )</ID>
+    <ID>ModifierReused:SearchResultPane.kt:Scaffold( modifier = modifier, topBar = { Column( modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer) ) { TopSearchInputField( modifier = Modifier.fillMaxWidth(), state = searchFieldState, onSearch = {}, placeholder = { Text(stringResource(Res.string.search_bar_placeholder)) }, leadingIcon = { IconButton( onClick = { onBackClick() } ) { Icon( imageVector = AnilibertyIcons.ArrowBack, contentDescription = null ) } }, trailingIcon = { Row( horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically ) { IconButton( onClick = { onFiltersClick() } ) { Icon( imageVector = AnilibertyIcons.Filter, contentDescription = stringResource(Res.string.button_filters) ) } IconButton( onClick = { searchFieldState.clearText() } ) { Icon( imageVector = AnilibertyIcons.Close, contentDescription = null ) } } } ) if (state.filters.hasActiveFilters) { ChipGroup { state.filters.selectedGenres.forEach { genre -&gt; AssistChip( onClick = { onAction(SearchScreenAction.ToggleGenre(genre)) }, label = { Text(genre.name) }, trailingIcon = { Icon( imageVector = AnilibertyIcons.Close, contentDescription = null ) } ) } state.filters.selectedReleaseTypes.forEach { type -&gt; AssistChip( onClick = { onAction(SearchScreenAction.ToggleReleaseType(type)) }, label = { Text(stringResource(type.stringRes)) }, trailingIcon = { Icon( imageVector = AnilibertyIcons.Close, contentDescription = null ) } ) } state.filters.selectedPublishStatuses.forEach { status -&gt; AssistChip( onClick = { onAction(SearchScreenAction.TogglePublishStatus(status)) }, label = { Text(stringResource(status.stringRes)) }, trailingIcon = { Icon( imageVector = AnilibertyIcons.Close, contentDescription = null ) } ) } state.filters.selectedProductionStatuses.forEach { status -&gt; AssistChip( onClick = { onAction(SearchScreenAction.ToggleProductionStatus(status)) }, label = { Text(stringResource(status.stringRes)) }, trailingIcon = { Icon( imageVector = AnilibertyIcons.Close, contentDescription = null ) } ) } state.filters.selectedSeasons.forEach { season -&gt; AssistChip( onClick = { onAction(SearchScreenAction.ToggleSeason(season)) }, label = { Text(stringResource(season.stringRes)) }, trailingIcon = { Icon( imageVector = AnilibertyIcons.Close, contentDescription = null ) } ) } state.filters.selectedAgeRatings.forEach { rating -&gt; AssistChip( onClick = { onAction(SearchScreenAction.ToggleAgeRating(rating)) }, label = { Text(stringResource(rating.stringRes)) }, trailingIcon = { Icon( imageVector = AnilibertyIcons.Close, contentDescription = null ) } ) } } Spacer(Modifier.height(8.dp)) } HorizontalDivider() } }, containerColor = MaterialTheme.colorScheme.surfaceContainer ) { innerPadding -&gt; SearchResultContent( modifier = modifier, items = searchResult, state = feedState, contentPadding = innerPadding, onReleaseClick = onReleaseClick ) }</ID>
+    <ID>ModifierReused:SearchResultPane.kt:SearchResultContent( modifier = modifier, items = searchResult, state = feedState, contentPadding = innerPadding, onReleaseClick = onReleaseClick )</ID>
+    <ID>ModifierWithoutDefault:PlayerScreen.kt:modifier: Modifier</ID>
+    <ID>MutableStateAutoboxing:ExpandableText.kt:mutableStateOf(0)</ID>
+    <ID>ParameterNaming:LanguagePane.kt:onLanguageSelected: (AppLanguage) -&gt; Unit</ID>
     <ID>ReturnCount:AnilibertyTabBarController.kt:AnilibertyTabBarController$private fun keepComposeAboveTabContent</ID>
     <ID>ReturnCount:EnumSerializer.kt:EnumSerializer$override fun deserialize: T?</ID>
     <ID>ReturnCount:ImageUrlProviderImpl.kt:ImageUrlProviderImpl$override fun getFullUrl: String?</ID>
     <ID>ReturnCount:MainActivity.kt:MainActivity$private fun askNotificationPermission</ID>
     <ID>ReturnCount:MainActivity.kt:MainActivity$private fun handleIntent</ID>
+    <ID>ReturnCount:Mapper.kt:internal fun ExternalRatingDto.toDomain: ExternalRating?</ID>
     <ID>ReturnCount:NotificationHelper.kt:NotificationHelper$fun showNotification</ID>
     <ID>ReturnCount:ThrowableExtensions.ios.kt:internal actual fun Throwable.isNoConnectionException: Boolean</ID>
+    <ID>ReturnCount:TitleFormat.kt:internal fun Episode.watchedFraction: Float?</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:ModalScrollableBottomSheet.kt:IllegalArgumentException()</ID>
     <ID>TooGenericExceptionCaught:CommonPagingSource.kt:CommonPagingSource$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:HttpClientExtensions.kt:e: Throwable</ID>
     <ID>TooGenericExceptionCaught:PictureInPictureController.android.kt:PictureInPictureControllerImpl$e: Exception</ID>
     <ID>TooManyFunctions:EnumMapper.kt:com.xbot.data.mapper.EnumMapper.kt</ID>
     <ID>TooManyFunctions:Feed.kt:com.xbot.designsystem.components.Feed.kt</ID>
+    <ID>TooManyFunctions:Mapper.kt:com.xbot.data.mapper.Mapper.kt</ID>
     <ID>TooManyFunctions:SearchViewModel.kt:SearchViewModel : ViewModelOrbitContainerHost</ID>
     <ID>TooManyFunctions:VideoPlayerController.kt:com.xbot.player.screen.player.VideoPlayerController.kt</ID>
-    <ID>UnusedParameter:AnilibertyFcmService.kt:AnilibertyFcmService$token: String</ID>
-    <ID>UnusedParameter:DonatePane.kt:viewModel: DonateViewModel = koinViewModel()</ID>
-    <ID>UnusedParameter:DurationExt.kt:locale: Locale = Locale.current</ID>
-    <ID>UnusedParameter:FavoriteScreen.kt:modifier: Modifier = Modifier</ID>
-    <ID>UnusedParameter:Feed.kt:noinline key: ((index: Int) -&gt; Any)? = items.itemKey()</ID>
-    <ID>UnusedParameter:HistoryPane.kt:viewModel: HistoryViewModel = koinViewModel()</ID>
-    <ID>UnusedParameter:LargeReleaseCard.kt:width: Dp</ID>
-    <ID>UnusedParameter:TeamPane.kt:viewModel: TeamViewModel = koinViewModel()</ID>
-    <ID>UnusedParameter:TitleDetailsPane.kt:onAction: (TitleScreenAction) -&gt; Unit</ID>
   </CurrentIssues>
 </SmellBaseline>

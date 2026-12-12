@@ -121,6 +121,7 @@ class NetworkModule {
             Logging {
                 this.logger = object : KtorLogger {
                     private val log = KermitLogger.withTag("Ktor")
+
                     override fun log(message: String) {
                         log.i { message }
                     }

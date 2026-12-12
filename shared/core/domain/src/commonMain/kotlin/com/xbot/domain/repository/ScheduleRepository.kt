@@ -9,8 +9,12 @@ import kotlinx.datetime.LocalDate
 
 interface ScheduleRepository {
     suspend fun getScheduleNow(): Either<AppError, List<Schedule>>
+
     suspend fun getScheduleWeek(): Either<AppError, Map<DayOfWeek, List<Schedule>>>
+
     suspend fun getCurrentDay(): Either<AppError, LocalDate>
+
     suspend fun getCurrentSeason(): Either<AppError, Season>
+
     suspend fun getCurrentYear(): Either<AppError, Int>
 }

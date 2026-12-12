@@ -199,6 +199,7 @@ private class PictureInPictureControllerStub : PictureInPictureController {
     override val modifier: Modifier = Modifier
     override val isInPictureInPictureMode: Boolean = false
     override val isTransitioningToPip: Boolean = false
+
     override fun enterPictureInPictureMode() {}
 }
 

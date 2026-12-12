@@ -93,5 +93,6 @@ private class LimitPaddingValues(val padding: PaddingValues, val sides: WindowIn
 
 infix fun PaddingValues.union(paddingValues: PaddingValues): PaddingValues =
     UnionPaddingValues(this, paddingValues)
+
 infix fun PaddingValues.only(sides: WindowInsetsSides): PaddingValues =
     LimitPaddingValues(this, sides)
