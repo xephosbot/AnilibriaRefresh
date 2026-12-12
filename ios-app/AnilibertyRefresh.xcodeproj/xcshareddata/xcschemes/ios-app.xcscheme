@@ -17,7 +17,7 @@
    </BuildAction>
    <LaunchAction
       useCustomWorkingDirectory = "NO"
-      buildConfiguration = "Debug"
+      buildConfiguration = "Release"
       allowLocationSimulation = "YES">
       <BuildableProductRunnable>
          <BuildableReference

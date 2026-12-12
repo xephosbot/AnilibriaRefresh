@@ -4,11 +4,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
@@ -34,7 +34,9 @@ internal fun FavoriteButton(
     count: Int,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    shapes: ToggleButtonShapes = FavoriteButtonDefaults.shapes(),
+    colors: ToggleButtonColors = FavoriteButtonDefaults.colors()
 ) {
     ToggleButton(
         checked = checked,
@@ -44,13 +46,8 @@ internal fun FavoriteButton(
             minHeight = FavoriteButtonDefaults.MinSize
         ),
         enabled = enabled,
-        shapes = FavoriteButtonDefaults.Shapes,
-        colors = ToggleButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            checkedContainerColor = MaterialTheme.colorScheme.primary,
-            checkedContentColor = MaterialTheme.colorScheme.onPrimary
-        ),
+        shapes = shapes,
+        colors = colors,
         contentPadding = FavoriteButtonDefaults.ContentPadding
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -75,10 +72,20 @@ internal fun FavoriteButton(
 internal object FavoriteButtonDefaults {
     val MinSize = PlayButtonDefaults.Height
     val ContentPadding = PaddingValues(horizontal = 8.dp)
-    val Shapes = ToggleButtonShapes(
-        shape = RoundedCornerShape(20.dp),
-        pressedShape = RoundedCornerShape(14.dp),
+
+    @Composable
+    fun shapes(): ToggleButtonShapes = ToggleButtonShapes(
+        shape = MaterialTheme.shapes.largeIncreased,
+        pressedShape = MaterialTheme.shapes.medium,
         checkedShape = CircleShape
+    )
+
+    @Composable
+    fun colors(): ToggleButtonColors = ToggleButtonDefaults.colors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        checkedContainerColor = MaterialTheme.colorScheme.primary,
+        checkedContentColor = MaterialTheme.colorScheme.onPrimary
     )
 }
 

@@ -14,6 +14,14 @@ import kotlinx.serialization.serializer
 
 private val deepLinkMatchers = listOf(
     UriDeepLinkMatcher(
+        uriPattern = DeepLinkUri("https://aniliberty.top/anime/releases/{aliasOrId}"),
+        serializer = serializer<TitleRoute>()
+    ),
+    UriDeepLinkMatcher(
+        uriPattern = DeepLinkUri("https://anilibria.top/anime/releases/{aliasOrId}"),
+        serializer = serializer<TitleRoute>()
+    ),
+    UriDeepLinkMatcher(
         uriPattern = DeepLinkUri("https://aniliberty.top/release/{aliasOrId}"),
         serializer = serializer<TitleRoute>()
     ),

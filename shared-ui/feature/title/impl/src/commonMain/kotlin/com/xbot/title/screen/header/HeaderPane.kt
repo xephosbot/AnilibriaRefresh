@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,8 +17,8 @@ import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,12 +29,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xbot.common.AsyncResult
-import com.xbot.designsystem.components.ConnectedButtonGroupDefaults
+import com.xbot.designsystem.components.BannerCard
+import com.xbot.designsystem.components.BannerCardDefaults
+import com.xbot.designsystem.components.ConnectedToggleButton
 import com.xbot.designsystem.components.LargeReleaseCard
 import com.xbot.designsystem.components.SingleChoiceConnectedButtonGroup
 import com.xbot.designsystem.components.icon
 import com.xbot.designsystem.icons.AnilibertyIcons
 import com.xbot.designsystem.icons.Copyright
+import com.xbot.designsystem.icons.Error
 import com.xbot.designsystem.icons.OpenInNew
 import com.xbot.designsystem.icons.PublicOff
 import com.xbot.designsystem.modifier.verticalParallax
@@ -47,10 +51,8 @@ import com.xbot.resources.Res
 import com.xbot.resources.release_details_open_external_player
 import com.xbot.resources.stringResource
 import com.xbot.title.TitleScreenState
-import com.xbot.title.component.AlertCard
 import com.xbot.title.component.CollectionStatusOrder
 import com.xbot.title.component.FavoriteButton
-import com.xbot.title.component.NotificationCard
 import com.xbot.title.component.PaneHeaderScope
 import com.xbot.title.component.PlayButton
 import com.xbot.title.component.PlayButtonState
@@ -145,12 +147,14 @@ internal fun PrimaryActions(
             modifier = Modifier.weight(1f),
             title = stringResource(playButton.title),
             subtitle = stringResource(playButton.subtitle),
+            onClick = onPlayClick,
             progress = playButton.progress,
-            enabled = !isBlocked,
-            onClick = onPlayClick
+            enabled = !isBlocked
         )
         FavoriteButton(
-            modifier = Modifier.fillMaxHeight(),
+            modifier = Modifier
+                .fillMaxHeight()
+                .aspectRatio(1f, matchHeightConstraintsFirst = true),
             checked = isFavorite,
             count = favoritesCount,
             onCheckedChange = { onFavoriteToggle() }
@@ -167,42 +171,53 @@ internal fun StatusBanner(
     when (banner) {
         ReleaseStatusBanner.None -> Unit
 
-        is ReleaseStatusBanner.Blocked -> AlertCard(
-            modifier = modifier,
-            icon = when (banner) {
-                is ReleaseStatusBanner.GeoBlocked -> AnilibertyIcons.PublicOff
-                is ReleaseStatusBanner.CopyrightBlocked -> AnilibertyIcons.Copyright
-            },
-            title = stringResource(banner.title),
-            text = banner.description?.let { stringResource(it) },
-            action = if (banner.hasExternalPlayer) {
-                {
-                    Button(
-                        onClick = onExternalPlayerClick,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.onErrorContainer,
-                            contentColor = MaterialTheme.colorScheme.errorContainer
-                        )
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(ButtonDefaults.IconSize),
-                            imageVector = AnilibertyIcons.OpenInNew,
-                            contentDescription = null
-                        )
-                        Text(
-                            modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
-                            text = stringResource(Res.string.release_details_open_external_player)
+        is ReleaseStatusBanner.Blocked -> {
+            val colors = BannerCardDefaults.errorColors()
+            BannerCard(
+                modifier = modifier,
+                icon = when (banner) {
+                    is ReleaseStatusBanner.GeoBlocked -> AnilibertyIcons.PublicOff
+                    is ReleaseStatusBanner.CopyrightBlocked -> AnilibertyIcons.Copyright
+                },
+                title = stringResource(banner.title),
+                text = banner.description?.let { stringResource(it) },
+                colors = colors,
+                action = if (banner.hasExternalPlayer) {
+                    {
+                        ExternalPlayerButton(
+                            colors = BannerCardDefaults.actionColors(colors),
+                            onClick = onExternalPlayerClick
                         )
                     }
+                } else {
+                    null
                 }
-            } else {
-                null
-            }
-        )
+            )
+        }
 
-        is ReleaseStatusBanner.Notification -> NotificationCard(
+        is ReleaseStatusBanner.Notification -> BannerCard(
             modifier = modifier,
+            icon = AnilibertyIcons.Error,
             text = stringResource(banner.text)
+        )
+    }
+}
+
+@Composable
+private fun ExternalPlayerButton(
+    colors: ButtonColors,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Button(onClick = onClick, modifier = modifier, colors = colors) {
+        Icon(
+            modifier = Modifier.size(ButtonDefaults.IconSize),
+            imageVector = AnilibertyIcons.OpenInNew,
+            contentDescription = null
+        )
+        Text(
+            modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
+            text = stringResource(Res.string.release_details_open_external_player)
         )
     }
 }
@@ -221,13 +236,9 @@ internal fun CollectionStatusGroup(
         items = CollectionStatusOrder,
         selectedItem = selected
     ) { checked, status ->
-        FilledTonalToggleButton(
+        ConnectedToggleButton(
             checked = checked,
-            onCheckedChange = { isChecked -> onSelect(if (isChecked) status else null) },
-            shapes = ConnectedButtonGroupDefaults.connectedButtonShapes(
-                index = CollectionStatusOrder.indexOf(status),
-                count = CollectionStatusOrder.size
-            )
+            onCheckedChange = { isChecked -> onSelect(if (isChecked) status else null) }
         ) {
             Icon(
                 modifier = Modifier.size(ButtonDefaults.IconSize),

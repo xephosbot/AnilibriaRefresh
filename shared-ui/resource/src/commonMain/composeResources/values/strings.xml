@@ -66,7 +66,7 @@
     <string name="error_http">Server error (%1$d)</string>
     <string name="error_unknown">Unknown error %1$s caused by %2$s: %3$s</string>
     <string name="error_timeout">Request timed out</string>
-    <string name="error_no_connection">You\'re offline</string>
+    <string name="error_no_connection">You're offline</string>
 
     <!-- Типы релизов -->
     <string name="release_type_tv">TV</string>
@@ -226,7 +226,7 @@
     <string name="release_details_total_duration_value">≈ %1$s</string>
     <string name="release_details_last_update">Last update</string>
     <string name="release_details_trailer">Trailer</string>
-    <string name="release_details_player_not_working">If the player doesn\'t work</string>
+    <string name="release_details_player_not_working">If the player doesn't work</string>
     <string name="release_details_external_player">External player</string>
     <plurals name="release_details_rating_votes">
         <item quantity="one">%1$d rating</item>
@@ -236,6 +236,6 @@
         <item quantity="one">%1$s vote</item>
         <item quantity="other">%1$s votes</item>
     </plurals>
-    <string name="release_details_who_watches">Who\'s watching</string>
+    <string name="release_details_who_watches">Who's watching</string>
     <string name="release_details_dropped_insight">Only %1$s dropped it. People almost always finish this one.</string>
 </resources>

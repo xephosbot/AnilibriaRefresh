@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
@@ -21,7 +20,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -69,7 +67,7 @@ import com.valentinilk.shimmer.rememberShimmer
 import com.xbot.common.AsyncResult
 import com.xbot.common.getOrElse
 import com.xbot.common.state.LocalAppState
-import com.xbot.designsystem.components.ConnectedButtonGroupDefaults
+import com.xbot.designsystem.components.ConnectedToggleButton
 import com.xbot.designsystem.components.ContextMenu
 import com.xbot.designsystem.components.ContextMenuItem
 import com.xbot.designsystem.components.EpisodeListItem
@@ -499,15 +497,10 @@ private fun ReleaseFeed(
                         items = items,
                         selectedItem = currentBestType
                     ) { selected, item ->
-                        FilledTonalToggleButton(
-                            modifier = Modifier.height(ButtonDefaults.ExtraSmallContainerHeight),
+                        ConnectedToggleButton(
                             checked = selected,
                             onCheckedChange = { onBestTypeChange(item) },
-                            shapes = ConnectedButtonGroupDefaults.connectedButtonShapes(
-                                index = items.indexOf(item),
-                                count = items.size
-                            ),
-                            contentPadding = ButtonDefaults.ExtraSmallContentPadding
+                            height = ButtonDefaults.ExtraSmallContainerHeight
                         ) {
                             Text(text = stringResource(item.stringRes))
                         }

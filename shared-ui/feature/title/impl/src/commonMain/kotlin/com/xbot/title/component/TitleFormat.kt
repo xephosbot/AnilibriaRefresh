@@ -23,6 +23,9 @@ internal fun Int.formatGrouped(): String = toString()
 internal val Release.totalDurationMinutes: Int?
     get() = episodeDuration?.let { duration -> episodesCount?.let { it * duration } }
 
+internal val Release.webUrl: String
+    get() = "$WEB_URL/anime/releases/$alias"
+
 internal fun Episode.watchedFraction(progress: EpisodeProgress?): Float? {
     val total = duration ?: return null
     if (progress == null || progress.isWatched || total <= Duration.ZERO) return null
@@ -30,3 +33,4 @@ internal fun Episode.watchedFraction(progress: EpisodeProgress?): Float? {
 }
 
 private const val DIGIT_GROUP_SIZE = 3
+private const val WEB_URL = "https://aniliberty.top"

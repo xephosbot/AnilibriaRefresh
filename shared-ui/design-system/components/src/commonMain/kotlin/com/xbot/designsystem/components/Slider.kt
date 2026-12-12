@@ -10,9 +10,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Label
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +37,18 @@ fun RangeSlider(
         .coerceAtLeast(0)
     val startInteractionSource = remember { MutableInteractionSource() }
     val endInteractionSource = remember { MutableInteractionSource() }
+    val state = remember(valueRange, calculatedSteps) {
+        RangeSliderState(
+            startValue = sliderPosition.start,
+            endValue = sliderPosition.endInclusive,
+            steps = calculatedSteps,
+            trackRange = valueRange
+        )
+    }
+    SideEffect {
+        state.startValue = sliderPosition.start
+        state.endValue = sliderPosition.endInclusive
+    }
 
     Row(
         modifier = modifier,
@@ -49,10 +63,12 @@ fun RangeSlider(
 
         RangeSlider(
             modifier = Modifier.weight(1f),
-            value = sliderPosition,
-            steps = calculatedSteps,
-            onValueChange = onValueChange,
-            valueRange = valueRange,
+            state = state,
+            onValueChange = { range ->
+                state.startValue = range.start
+                state.endValue = range.endInclusive
+                onValueChange(range)
+            },
             startThumbInteractionSource = startInteractionSource,
             endThumbInteractionSource = endInteractionSource,
             startThumb = {

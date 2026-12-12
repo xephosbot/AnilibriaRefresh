@@ -1,5 +1,8 @@
 package com.xbot.title.screen.details
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -8,6 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -18,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.valentinilk.shimmer.ShimmerBounds
@@ -27,7 +33,7 @@ import com.xbot.common.getOrNull
 import com.xbot.designsystem.icons.AnilibertyIcons
 import com.xbot.designsystem.icons.ArrowBack
 import com.xbot.designsystem.icons.MoreVert
-import com.xbot.designsystem.icons.Star
+import com.xbot.designsystem.icons.Share
 import com.xbot.designsystem.modifier.ProvideShimmer
 import com.xbot.designsystem.modifier.shimmerUpdater
 import com.xbot.designsystem.theme.AnilibertyTheme
@@ -41,11 +47,13 @@ import com.xbot.domain.models.ReleaseDetails
 import com.xbot.domain.models.ReleaseMember
 import com.xbot.domain.models.enums.AvailabilityStatus
 import com.xbot.formatters.localizedMessage
+import com.xbot.formatters.localizedName
 import com.xbot.navigation.snackbar.GlobalSnackbarComponent
 import com.xbot.navigation.snackbar.show
 import com.xbot.resources.Res
 import com.xbot.resources.StringResource
 import com.xbot.resources.button_retry
+import com.xbot.resources.button_share
 import com.xbot.resources.release_details_tab_about
 import com.xbot.resources.release_details_tab_episodes
 import com.xbot.resources.release_details_tab_ratings
@@ -59,10 +67,15 @@ import com.xbot.title.component.SectionPaneScaffold
 import com.xbot.title.component.playButtonState
 import com.xbot.title.component.statusBanner
 import com.xbot.title.component.totalDurationMinutes
-import com.xbot.title.screen.about.AboutPane
-import com.xbot.title.screen.episodes.EpisodesPane
+import com.xbot.title.component.webUrl
+import com.xbot.title.screen.about.franchiseItems
+import com.xbot.title.screen.about.genresItems
+import com.xbot.title.screen.about.membersItems
+import com.xbot.title.screen.about.releaseDetailsItems
+import com.xbot.title.screen.about.synopsisItems
+import com.xbot.title.screen.episodes.episodesSection
 import com.xbot.title.screen.header.HeaderPane
-import com.xbot.title.screen.rating.RatingsPane
+import com.xbot.title.screen.rating.ratingsSection
 import io.kotzilla.sdk.compose.TrackScreen
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -80,6 +93,7 @@ internal fun TitleDetailsPane(
     onMemberClick: (ReleaseMember) -> Unit,
     onFranchiseAllClick: () -> Unit,
     onUrlClick: (String) -> Unit,
+    onShareClick: (url: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TitleViewModel = koinViewModel()
 ) {
@@ -116,6 +130,7 @@ internal fun TitleDetailsPane(
             state.releaseDetails?.externalPlayerUrl?.let(onUrlClick)
         },
         onUrlClick = onUrlClick,
+        onShareClick = { state.release?.let { release -> onShareClick(release.webUrl) } },
         modifier = modifier
     )
 }
@@ -134,6 +149,7 @@ private fun TitleDetailsPaneContent(
     onFranchiseAllClick: () -> Unit,
     onExternalPlayerClick: () -> Unit,
     onUrlClick: (String) -> Unit,
+    onShareClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val shimmer = rememberShimmer(ShimmerBounds.Custom)
@@ -146,7 +162,14 @@ private fun TitleDetailsPaneContent(
             selectedSection = state.tab,
             onSectionSelect = { tab -> onAction(TitleScreenAction.OnTabSelect(tab)) },
             modifier = modifier.shimmerUpdater(shimmer),
-            topBar = { TitleTopBar(onBackClick = onBackClick) },
+            topBar = { isHeaderCollapsed ->
+                TitleTopBar(
+                    title = state.release?.localizedName(),
+                    isTitleVisible = isHeaderCollapsed,
+                    onBackClick = onBackClick,
+                    onShareClick = onShareClick
+                )
+            },
             header = {
                 HeaderPane(
                     release = state.release,
@@ -167,7 +190,7 @@ private fun TitleDetailsPaneContent(
         ) { tab ->
             val details = state.releaseDetails
             when (tab) {
-                ReleaseTab.Episodes -> EpisodesPane(
+                ReleaseTab.Episodes -> episodesSection(
                     episodes = state.sortedEpisodes,
                     currentProgress = state.currentProgress,
                     sort = state.episodesSort,
@@ -178,24 +201,25 @@ private fun TitleDetailsPaneContent(
                 )
 
                 ReleaseTab.About -> if (details != null) {
-                    AboutPane(
-                        description = details.release.description,
-                        franchiseReleases = state.franchiseReleases.getOrNull().orEmpty(),
-                        genres = details.genres,
-                        members = details.releaseMembers,
+                    synopsisItems(details.release.description)
+                    franchiseItems(
+                        releases = state.franchiseReleases.getOrNull().orEmpty(),
+                        onAllClick = onFranchiseAllClick,
+                        onReleaseClick = onReleaseClick
+                    )
+                    genresItems(genres = details.genres, onGenreClick = onGenreClick)
+                    membersItems(members = details.releaseMembers, onMemberClick = onMemberClick)
+                    releaseDetailsItems(
                         totalDurationMinutes = details.release.totalDurationMinutes,
                         lastUpdate = details.freshAt,
-                        hasExternalPlayer = details.externalPlayerUrl != null,
-                        onFranchiseAllClick = onFranchiseAllClick,
-                        onFranchiseReleaseClick = onReleaseClick,
-                        onGenreClick = onGenreClick,
-                        onMemberClick = onMemberClick,
-                        onExternalPlayerClick = onExternalPlayerClick
+                        onExternalPlayerClick = onExternalPlayerClick.takeIf {
+                            details.externalPlayerUrl != null
+                        }
                     )
                 }
 
                 ReleaseTab.Ratings -> if (details != null) {
-                    RatingsPane(
+                    ratingsSection(
                         rating = details.rating,
                         shikimoriRating = details.shikimoriRating,
                         myAnimeListRating = details.myAnimeListRating,
@@ -224,13 +248,31 @@ private fun rememberReleaseSections(): List<PaneSection<ReleaseTab>> {
 }
 
 @Composable
-private fun TitleTopBar(onBackClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun TitleTopBar(
+    title: String?,
+    isTitleVisible: Boolean,
+    onBackClick: () -> Unit,
+    onShareClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     TopAppBar(
         modifier = modifier,
         windowInsets = WindowInsets.safeDrawing.only(
             WindowInsetsSides.Horizontal + WindowInsetsSides.Top
         ),
-        title = {},
+        title = {
+            AnimatedVisibility(
+                visible = isTitleVisible && title != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Text(
+                    text = title.orEmpty(),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        },
         navigationIcon = {
             FilledIconButton(
                 onClick = onBackClick,
@@ -244,12 +286,16 @@ private fun TitleTopBar(onBackClick: () -> Unit, modifier: Modifier = Modifier) 
         },
         actions = {
             FilledIconButton(
-                onClick = {},
-                shapes = IconButtonDefaults.shapes()
+                onClick = onShareClick,
+                shapes = IconButtonDefaults.shapes(),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Icon(
-                    imageVector = AnilibertyIcons.Filled.Star,
-                    contentDescription = null
+                    imageVector = AnilibertyIcons.Share,
+                    contentDescription = stringResource(Res.string.button_share)
                 )
             }
             FilledIconButton(
@@ -334,7 +380,8 @@ private fun TitleDetailsPreview(
             onMemberClick = {},
             onFranchiseAllClick = {},
             onExternalPlayerClick = {},
-            onUrlClick = {}
+            onUrlClick = {},
+            onShareClick = {}
         )
     }
 }

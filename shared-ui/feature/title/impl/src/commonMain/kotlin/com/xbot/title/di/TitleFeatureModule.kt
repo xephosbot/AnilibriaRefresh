@@ -4,6 +4,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.xbot.common.lifecycle.dropUnlessResumed
+import com.xbot.common.rememberTextSharer
 import com.xbot.common.serialization.polymorphic
 import com.xbot.navigation.LocalNavigator
 import com.xbot.navigation.NavKey
@@ -32,6 +33,7 @@ val titleFeatureModule = module {
         }
         val navigator = LocalNavigator.current
         val lifecycleOwner = LocalLifecycleOwner.current
+        val textSharer = rememberTextSharer()
         TitleDetailsPane(
             viewModel = viewModel,
             directive = calculateSectionPaneScaffoldDirective(currentWindowAdaptiveInfoV2()),
@@ -54,6 +56,11 @@ val titleFeatureModule = module {
             onUrlClick = { url ->
                 lifecycleOwner.dropUnlessResumed {
                     navigator.navigateToTitleLink(url)
+                }.invoke()
+            },
+            onShareClick = { url ->
+                lifecycleOwner.dropUnlessResumed {
+                    textSharer.share(url)
                 }.invoke()
             }
         )

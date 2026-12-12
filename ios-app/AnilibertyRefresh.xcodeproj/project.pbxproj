@@ -23,7 +23,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		279A47B008F3BE03254DB17B /* Exceptions for "src" folder in "AnilibertyRefresh" target */ = {
+		279A47B008F3BE03254DB17B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -36,7 +36,11 @@
 		279A4173E53941889080E058 /* src */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				279A47B008F3BE03254DB17B /* Exceptions for "src" folder in "AnilibertyRefresh" target */,
+				279A47B008F3BE03254DB17B /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
 			);
 			path = src;
 			sourceTree = SOURCE_ROOT;
@@ -87,6 +91,70 @@
 				279A4654FFF9A512EBE4ED79 /* Frameworks */,
 				279A4C70E55B02F4D1E9206D /* Resources */,
 				7A4908E337334CF09780E860 /* Kotzilla Dsym */,
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
 			);
 			buildRules = (
 			);
@@ -158,7 +226,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# KOTZILLA_SCRIPT_VERSION=10\nset -e\nM=$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app/kotzilla-debug\n[ \"$CONFIGURATION\" = Release ] && rm -f \"$M\" 2>/dev/null || touch \"$M\" 2>/dev/null\n[ -z \"$DWARF_DSYM_FOLDER_PATH\" ] && exit 0\ncd \"$SRCROOT/..\"\nif [ ! -x \"./gradlew\" ]; then\n  echo \"[Kotzilla] Expected executable gradlew at $(pwd)/gradlew. Re-run ./gradlew setupKotzillaXcode after moving the Xcode project.\"\n  exit 0\nfi\n./gradlew ':shared-ui:uploadDsymFile' --dsymPath=\"$DWARF_DSYM_FOLDER_PATH\"\n";
+			shellScript = "# KOTZILLA_SCRIPT_VERSION=10\nset -e\nM=$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app/kotzilla-debug\n[ \"$CONFIGURATION\" = Release ] && rm -f \"$M\" 2>/dev/null || touch \"$M\" 2>/dev/null\n[ -z \"$DWARF_DSYM_FOLDER_PATH\" ] && exit 0\ncd \"$SRCROOT/..\"\nif [ ! -x \"./gradlew\" ]; then\n  echo \"[Kotzilla] Expected executable gradlew at $(pwd)/gradlew. Re-run ./gradlew setupKotzillaXcode after moving the Xcode project.\"\n  exit 0\nfi\n./gradlew ':shared-ui:feature:title:impl:uploadDsymFile' --dsymPath=\"$DWARF_DSYM_FOLDER_PATH\"\n";
 		};
 		85ED1C399AA9F6BA834591C3 /* Compile Kotlin Framework */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -210,6 +278,7 @@
 				INFOPLIST_FILE = src/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Aniliberty Refresh";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -219,7 +288,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.xbot.aniliberty;
 				PRODUCT_MODULE_NAME = AnilibertyRefresh;
 				PRODUCT_NAME = "Aniliberty Refresh";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				SDKROOT = iphoneos;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -318,6 +386,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				DEVELOPMENT_TEAM = ZUVRAN9VZ9;
 				ENABLE_USER_SCRIPT_SANDBOXING = "$(inherited)";
 				ENABLE_USER_SELECTED_FILES = "$(inherited)";
 				FRAMEWORK_SEARCH_PATHS = (
@@ -327,6 +396,7 @@
 				INFOPLIST_FILE = src/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Aniliberty Refresh";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -335,7 +405,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.xbot.aniliberty;
 				PRODUCT_MODULE_NAME = AnilibertyRefresh;
 				PRODUCT_NAME = "Aniliberty Refresh";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1 2";
